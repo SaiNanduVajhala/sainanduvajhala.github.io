@@ -1,4 +1,4 @@
-import React, { useState, memo, useRef, useEffect } from 'react';
+import React, { useState, memo, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent } from 'framer-motion';
 import { SpotlightCard } from './SpotlightCard';
@@ -131,112 +131,117 @@ const projectsData: Project[] = [
   }
 ];
 
-interface ProjectCardItemProps {
+interface ProjectCardContentProps {
   project: Project;
   idx: number;
   isActive: boolean;
   onOpenSpec: () => void;
 }
 
-const ProjectCardItem: React.FC<ProjectCardItemProps> = ({ project, idx, isActive, onOpenSpec }) => {
+const ProjectCardContent: React.FC<ProjectCardContentProps> = ({ project, idx, isActive, onOpenSpec }) => {
   return (
-    <div style={{ width: 'clamp(340px, 86vw, 660px)', flexShrink: 0 }}>
-      <SpotlightCard style={{ padding: 0, height: '100%' }}>
-        <div style={{ padding: '1.75rem 2rem', display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
-          <div>
-            {/* Header Row: Subtitle + Date */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '0.85rem' }}>
-              <div>
-                <h3 style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'var(--font-sans)', letterSpacing: '-0.02em', margin: 0 }}>
-                  {project.title}
-                </h3>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', fontWeight: 500, margin: '0.25rem 0 0 0' }}>
-                  {project.subtitle}
-                </p>
-              </div>
-              <span className="badge" style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)' }}>
-                {project.date}
+    <SpotlightCard style={{ padding: 0, height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div className="project-card-inner" style={{ padding: '1.65rem 1.85rem', display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
+        <div>
+          {/* Header Row: Subtitle + Date */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '0.85rem' }}>
+            <div>
+              <span style={{ fontSize: '0.7rem', fontFamily: 'var(--font-mono)', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700, display: 'block', marginBottom: '0.2rem' }}>
+                0{idx + 1} / 0{projectsData.length} • AI SYSTEM
               </span>
+              <h3 className="project-card-title" style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'var(--font-sans)', letterSpacing: '-0.02em', margin: 0 }}>
+                {project.title}
+              </h3>
             </div>
+            <span className="badge" style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)' }}>
+              {project.date}
+            </span>
+          </div>
 
-            {/* Technologies */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginBottom: '1.1rem' }}>
-              {project.technologies.map(tech => (
-                <span key={tech} className="badge badge-accent" style={{ fontSize: '0.72rem' }}>{tech}</span>
-              ))}
-            </div>
+          {/* Subtitle */}
+          <p className="project-card-subtitle" style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', fontWeight: 500, margin: '0 0 0.95rem 0', lineHeight: 1.5 }}>
+            {project.subtitle}
+          </p>
 
-            {/* Core points */}
-            <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', listStyle: 'none', color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: '1.55', margin: '0 0 1.1rem 0', padding: 0 }}>
-              {project.points.map((pt, pIdx) => (
-                <li key={pIdx} style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start' }}>
-                  <span style={{ color: 'var(--accent)', marginTop: '0.15rem', flexShrink: 0 }}>•</span>
-                  <span>{pt}</span>
-                </li>
-              ))}
-            </ul>
+          {/* Technologies Badges */}
+          <div className="project-card-tech" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginBottom: '1rem' }}>
+            {project.technologies.map(tech => (
+              <span key={tech} className="badge badge-accent" style={{ fontSize: '0.72rem' }}>{tech}</span>
+            ))}
+          </div>
 
-            {/* Trigger Button for Glass Architecture Spec Modal */}
-            <button
-              onClick={onOpenSpec}
-              type="button"
-              aria-label={`View detailed architecture for ${project.title}`}
+          {/* Core Bullet Points */}
+          <ul className="project-card-points" style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', listStyle: 'none', color: 'var(--text-secondary)', fontSize: '0.86rem', lineHeight: '1.5', margin: '0 0 1rem 0', padding: 0 }}>
+            {project.points.map((pt, pIdx) => (
+              <li key={pIdx} style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start' }}>
+                <span style={{ color: 'var(--accent)', marginTop: '0.15rem', flexShrink: 0 }}>•</span>
+                <span>{pt}</span>
+              </li>
+            ))}
+          </ul>
+
+          {/* Trigger Button for Glass Architecture Spec Modal */}
+          <button
+            onClick={onOpenSpec}
+            className="project-card-btn"
+            type="button"
+            aria-label={`View detailed architecture for ${project.title}`}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              padding: '0.5rem 0.9rem',
+              background: 'rgba(var(--accent-rgb), 0.08)',
+              border: '1px solid rgba(var(--accent-rgb), 0.22)',
+              borderRadius: '8px',
+              color: 'var(--accent)',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.78rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              marginBottom: '0.75rem',
+              transition: 'all 0.2s ease'
+            }}
+          >
+            <span>View Architecture Specs →</span>
+          </button>
+        </div>
+
+        {/* Footer Controls / GitHub Link */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.25rem' }}>
+          {project.github ? (
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`View ${project.title} source code on GitHub`}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.5rem',
-                padding: '0.5rem 0.9rem',
-                background: 'rgba(var(--accent-rgb), 0.08)',
-                border: '1px solid rgba(var(--accent-rgb), 0.22)',
-                borderRadius: '8px',
-                color: 'var(--accent)',
+                gap: '0.45rem',
+                color: 'var(--text-secondary)',
+                fontSize: '0.76rem',
                 fontFamily: 'var(--font-mono)',
-                fontSize: '0.78rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                marginBottom: '1rem',
-                transition: 'all 0.2s ease'
+                textDecoration: 'none',
+                padding: '0.4rem 0.85rem',
+                border: '1px solid var(--card-border)',
+                borderRadius: '8px',
+                transition: 'border-color 0.2s ease, color 0.2s ease'
               }}
             >
-              <span>View Architecture Specs →</span>
-            </button>
-          </div>
+              <GithubIcon size={14} />
+              View Source
+            </a>
+          ) : <div />}
 
-          {/* Footer Controls / GitHub Link */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem' }}>
-            {project.github && (
-              <a
-                href={project.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`View ${project.title} source code on GitHub`}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.45rem',
-                  color: 'var(--text-secondary)',
-                  fontSize: '0.76rem',
-                  fontFamily: 'var(--font-mono)',
-                  textDecoration: 'none',
-                  padding: '0.4rem 0.85rem',
-                  border: '1px solid var(--card-border)',
-                  borderRadius: '8px',
-                  transition: 'border-color 0.2s ease, color 0.2s ease'
-                }}
-              >
-                <GithubIcon size={14} />
-                View Source
-              </a>
-            )}
-            <span style={{ fontSize: '0.72rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
-              0{idx + 1} / 0{projectsData.length}
-            </span>
-          </div>
+          <span style={{ fontSize: '0.72rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
+            0{idx + 1} / 0{projectsData.length}
+          </span>
         </div>
+      </div>
 
-        {isActive && <BorderBeam size={220} duration={12} />}
-      </SpotlightCard>
-    </div>
+      {isActive && <BorderBeam size={220} duration={12} />}
+    </SpotlightCard>
   );
 };
 
@@ -246,83 +251,231 @@ export const Carousel: React.FC = memo(() => {
   const [scrollRange, setScrollRange] = useState(0);
   const [activeIdx, setActiveIdx] = useState(0);
   const [activeModalProject, setActiveModalProject] = useState<{ project: Project; idx: number } | null>(null);
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
 
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  // Desktop Sticky Horizontal Scroll Physics
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"]
   });
 
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    const index = Math.min(
-      projectsData.length - 1,
-      Math.max(0, Math.round(latest * (projectsData.length - 1)))
-    );
-    setActiveIdx(index);
+    if (!isMobile) {
+      const index = Math.min(
+        projectsData.length - 1,
+        Math.max(0, Math.round(latest * (projectsData.length - 1)))
+      );
+      setActiveIdx(index);
+    }
   });
 
   useEffect(() => {
+    if (isMobile) return;
     const updateRange = () => {
       if (trackRef.current) {
-        // Calculate exact horizontal distance to reveal the 5th project card completely
         const totalTrackWidth = trackRef.current.scrollWidth;
         const visibleWidth = trackRef.current.clientWidth || window.innerWidth;
-        const maxScroll = totalTrackWidth - visibleWidth + 150;
+        const maxScroll = totalTrackWidth - visibleWidth + 120;
         setScrollRange(Math.max(0, maxScroll));
       }
     };
 
-    updateRange();
+    const timer = setTimeout(updateRange, 60);
     window.addEventListener('resize', updateRange);
-    return () => window.removeEventListener('resize', updateRange);
-  }, []);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', updateRange);
+    };
+  }, [isMobile]);
 
   const x = useTransform(scrollYProgress, [0, 1], [0, -scrollRange]);
 
+  const nextCard = useCallback(() => {
+    setActiveIdx((prev) => (prev + 1) % projectsData.length);
+  }, []);
+
+  const prevCard = useCallback(() => {
+    setActiveIdx((prev) => (prev - 1 + projectsData.length) % projectsData.length);
+  }, []);
+
   return (
-    <div ref={containerRef} style={{ position: 'relative', height: '180vh', margin: '0 0 1.5rem 0' }}>
-      <div style={{
-        position: 'sticky',
-        top: '75px',
-        height: 'auto',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'flex-start',
-        paddingTop: '1.25rem',
-        paddingBottom: '2.5rem',
-        overflow: 'hidden'
-      }}>
-        {/* Section Header */}
-        <div style={{ marginBottom: '1rem' }}>
-          <h2 style={{ fontSize: '1.65rem', fontWeight: 900, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: '0.25rem' }}>
-            .systems()
-          </h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', fontWeight: 500, lineHeight: '1.55', margin: 0 }}>
-            Production-grade AI architectures, cognitive agent memory systems, and low-latency audio pipelines.
+    <div ref={containerRef} style={{ position: 'relative', height: isMobile ? 'auto' : '180vh', margin: '0 0 1.5rem 0' }}>
+      {isMobile ? (
+        /* Mobile Only: Touch-Swipe Fluid Card Showcase */
+        <div style={{ position: 'relative', width: '100%', maxWidth: '640px', margin: '0 auto' }}>
+          {/* Mobile Section Header */}
+          <div className="systems-header-margin" style={{ marginBottom: '1.25rem' }}>
+            <h2 style={{ fontSize: '1.65rem', fontWeight: 900, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: '0.25rem' }}>
+              .systems()
+            </h2>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', fontWeight: 500, lineHeight: '1.55', margin: 0 }}>
+              Production-grade AI architectures, cognitive agent memory systems, and low-latency audio pipelines.
+            </p>
+          </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeIdx}
+              initial={{ opacity: 0, x: 25 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -25 }}
+              transition={{ duration: 0.22, ease: 'easeInOut' }}
+              drag="x"
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.5}
+              onDragEnd={(_e, info) => {
+                if (info.offset.x < -60 || info.velocity.x < -200) {
+                  nextCard();
+                } else if (info.offset.x > 60 || info.velocity.x > 200) {
+                  prevCard();
+                }
+              }}
+              style={{ width: '100%', touchAction: 'pan-y' }}
+            >
+              <ProjectCardContent
+                project={projectsData[activeIdx]}
+                idx={activeIdx}
+                isActive={true}
+                onOpenSpec={() => setActiveModalProject({ project: projectsData[activeIdx], idx: activeIdx })}
+              />
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Navigation Controls */}
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginTop: '1.25rem',
+            padding: '0 0.25rem'
+          }}>
+            <button
+              onClick={prevCard}
+              type="button"
+              aria-label="Previous project card"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                padding: '0.45rem 0.85rem',
+                background: 'var(--card-bg)',
+                border: '1px solid var(--card-border)',
+                borderRadius: '8px',
+                color: 'var(--text-primary)',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.78rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease'
+              }}
+            >
+              ← Prev
+            </button>
+
+            {/* Dot Step Indicators */}
+            <div style={{ display: 'flex', gap: '0.45rem', alignItems: 'center' }}>
+              {projectsData.map((_, dotIdx) => (
+                <button
+                  key={dotIdx}
+                  onClick={() => setActiveIdx(dotIdx)}
+                  type="button"
+                  aria-label={`Jump to project ${dotIdx + 1}`}
+                  style={{
+                    width: activeIdx === dotIdx ? '22px' : '8px',
+                    height: '8px',
+                    borderRadius: '999px',
+                    background: activeIdx === dotIdx ? 'var(--accent)' : 'var(--card-border)',
+                    border: 'none',
+                    cursor: 'pointer',
+                    transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
+                  }}
+                />
+              ))}
+            </div>
+
+            <button
+              onClick={nextCard}
+              type="button"
+              aria-label="Next project card"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                padding: '0.45rem 0.85rem',
+                background: 'var(--card-bg)',
+                border: '1px solid var(--card-border)',
+                borderRadius: '8px',
+                color: 'var(--text-primary)',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.78rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease'
+              }}
+            >
+              Next →
+            </button>
+          </div>
+
+          <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.75rem', fontFamily: 'var(--font-mono)', marginTop: '0.6rem' }}>
+            Swipe card left/right or use controls to cycle through projects
           </p>
         </div>
+      ) : (
+        /* Desktop Only: Sticky Horizontal Scroll Carousel Track */
+        <div style={{
+          position: 'sticky',
+          top: '75px',
+          height: 'auto',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'flex-start',
+          paddingTop: '1.25rem',
+          paddingBottom: '2.5rem',
+          overflow: 'hidden'
+        }}>
+          {/* Desktop Section Header (Sticky inside pinned container) */}
+          <div className="systems-header-margin" style={{ marginBottom: '1.25rem' }}>
+            <h2 style={{ fontSize: '1.65rem', fontWeight: 900, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: '0.25rem' }}>
+              .systems()
+            </h2>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', fontWeight: 500, lineHeight: '1.55', margin: 0 }}>
+              Production-grade AI architectures, cognitive agent memory systems, and low-latency audio pipelines.
+            </p>
+          </div>
 
-        {/* Dynamic Scroll-Driven Horizontal Slide Track */}
-        <motion.div
-          ref={trackRef}
-          style={{
-            x,
-            display: 'flex',
-            gap: '1.25rem',
-            paddingLeft: '0.2rem',
-            willChange: 'transform'
-          }}
-        >
-          {projectsData.map((project, idx) => (
-            <ProjectCardItem
-              key={project.title}
-              project={project}
-              idx={idx}
-              isActive={activeIdx === idx}
-              onOpenSpec={() => setActiveModalProject({ project, idx })}
-            />
-          ))}
-        </motion.div>
-      </div>
+          <motion.div
+            ref={trackRef}
+            style={{
+              x,
+              display: 'flex',
+              gap: '1.25rem',
+              paddingLeft: '0.2rem',
+              willChange: 'transform'
+            }}
+          >
+            {projectsData.map((project, idx) => (
+              <div key={project.title} className="project-card-wrapper" style={{ width: 'clamp(340px, 86vw, 660px)', flexShrink: 0 }}>
+                <ProjectCardContent
+                  project={project}
+                  idx={idx}
+                  isActive={activeIdx === idx}
+                  onOpenSpec={() => setActiveModalProject({ project, idx })}
+                />
+              </div>
+            ))}
+          </motion.div>
+        </div>
+      )}
 
       {/* Global Root Portal Architecture Spec Modal Overlay */}
       {typeof document !== 'undefined' && createPortal(

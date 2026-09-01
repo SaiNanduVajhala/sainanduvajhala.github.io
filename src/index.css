@@ -632,6 +632,64 @@ section {
   }
 }
 
+/* Responsive Project Card Adjustments for Mobile Viewports */
+@media (max-width: 640px) {
+  .project-card-wrapper {
+    width: clamp(280px, 84vw, 660px) !important;
+    height: auto !important;
+  }
+
+  .project-card-inner {
+    padding: 1.25rem 1.25rem !important;
+    height: auto !important;
+    min-height: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+
+  .project-card-title {
+    font-size: 1.2rem !important;
+    min-height: auto !important;
+  }
+
+  .project-card-subtitle {
+    font-size: 0.82rem !important;
+    min-height: auto !important;
+    line-height: 1.45 !important;
+    margin-bottom: 0.65rem !important;
+  }
+
+  .project-card-tech {
+    gap: 0.3rem !important;
+    margin-bottom: 0.65rem !important;
+    min-height: auto !important;
+  }
+
+  .project-card-tech .badge {
+    font-size: 0.68rem !important;
+    padding: 0.18rem 0.45rem !important;
+  }
+
+  .project-card-points {
+    gap: 0.4rem !important;
+    font-size: 0.8rem !important;
+    line-height: 1.45 !important;
+    margin-bottom: 0.75rem !important;
+    min-height: auto !important;
+  }
+
+  .project-card-btn {
+    padding: 0.45rem 0.75rem !important;
+    font-size: 0.72rem !important;
+    margin-bottom: 0.85rem !important;
+  }
+
+  .systems-header-margin {
+    margin-bottom: 0.5rem !important;
+  }
+}
+
 /* Glassmorphism Cards - Shadcn UI Minimalist Style */
 .glass-panel {
   background: var(--card-bg);
