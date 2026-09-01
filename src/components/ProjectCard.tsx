@@ -100,9 +100,9 @@ export const ProjectCard: React.FC = () => {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.25rem' }}>
-                    {idx === 0 ? <BrainCircuit size={20} style={{ color: 'var(--accent)' }} /> : 
-                     idx === 1 ? <Code2 size={20} style={{ color: 'var(--accent-secondary)' }} /> : 
-                     <HeartPulse size={20} style={{ color: 'var(--accent)' }} />}
+                    {idx === 0 ? <BrainCircuit size={20} style={{ color: 'var(--accent)' }} /> :
+                      idx === 1 ? <Code2 size={20} style={{ color: 'var(--accent-secondary)' }} /> :
+                        <HeartPulse size={20} style={{ color: 'var(--accent)' }} />}
                     <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>{project.title}</h3>
                   </div>
                   <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', fontWeight: 500 }}>{project.subtitle}</p>
@@ -190,7 +190,7 @@ export const ProjectCard: React.FC = () => {
                   type="button"
                   style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.8rem', cursor: 'pointer', fontFamily: 'var(--font-mono)' }}
                 >
-                  Architectural Details 
+                  Architectural Details
                   <motion.div animate={{ rotate: isExpanded ? 180 : 0 }} transition={{ duration: 0.2 }}>
                     <ChevronDown size={14} />
                   </motion.div>
