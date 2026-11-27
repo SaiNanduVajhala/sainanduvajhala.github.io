@@ -4,12 +4,14 @@ interface SpotlightCardProps {
   children: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
+  enableSpotlight?: boolean;
 }
 
 export const SpotlightCard: React.FC<SpotlightCardProps> = ({
   children,
   className = '',
-  style
+  style,
+  enableSpotlight = true
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [coords, setCoords] = useState({ x: 0, y: 0 });
@@ -33,9 +35,9 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
   return (
     <div
       ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={() => !isTouch && setIsHovered(true)}
-      onMouseLeave={() => !isTouch && setIsHovered(false)}
+      onMouseMove={enableSpotlight ? handleMouseMove : undefined}
+      onMouseEnter={enableSpotlight ? () => !isTouch && setIsHovered(true) : undefined}
+      onMouseLeave={enableSpotlight ? () => !isTouch && setIsHovered(false) : undefined}
       className={`glass-panel ${className}`}
       style={{
         ...style,
@@ -43,7 +45,7 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
       }}
     >
       {/* Border spotlight overlay - strictly desktop only to avoid WebKit mobile nested mask clipping */}
-      {!isTouch && (
+      {enableSpotlight && !isTouch && (
         <div
           style={{
             position: 'absolute',

@@ -37,11 +37,12 @@
   --accent-rgb: 107, 143, 101;
   --glow-color: rgba(107, 143, 101, 0.06);
   --border-light: rgba(42, 37, 32, 0.06);
-  --navbar-bg: rgba(255, 253, 248, 0.75);
-  --navbar-border: rgba(255, 255, 255, 0.85);
-  --navbar-highlight: inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 1px 0 rgba(42, 37, 32, 0.08), 0 16px 36px -4px rgba(42, 37, 32, 0.12);
-  --navbar-open-bg: rgba(255, 253, 248, 0.75);
-  --navbar-bg-image: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0.45) 100%);
+  --navbar-bg: rgba(248, 243, 232, 0.26);
+  --navbar-border: rgba(255, 255, 255, 0.55);
+  --navbar-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(255, 255, 255, 0.5), inset 0 0 18px rgba(255, 255, 255, 0.35), 0 10px 30px -8px rgba(42, 37, 32, 0.18);
+  --navbar-open-bg: rgba(248, 243, 232, 0.4);
+  --navbar-bg-image: linear-gradient(160deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.2) 100%);
+  --navbar-rim: linear-gradient(135deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.15) 30%, rgba(255, 255, 255, 0.05) 60%, rgba(255, 255, 255, 0.85) 100%);
 }
 
 /* Dark Theme (Rich Charcoal + Olive Green) */
@@ -61,11 +62,12 @@
   --accent-rgb: 156, 163, 122;
   --glow-color: rgba(156, 163, 122, 0.04);
   --border-light: rgba(229, 225, 219, 0.04);
-  --navbar-bg: rgba(22, 22, 21, 0.78);
-  --navbar-border: rgba(255, 255, 255, 0.16);
-  --navbar-highlight: inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.6), 0 18px 45px -6px rgba(0, 0, 0, 0.7);
-  --navbar-open-bg: rgba(22, 22, 21, 0.78);
-  --navbar-bg-image: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.06) 100%);
+  --navbar-bg: rgba(17, 17, 16, 0.22);
+  --navbar-border: rgba(255, 255, 255, 0.14);
+  --navbar-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 -1px 1px rgba(255, 255, 255, 0.12), inset 0 0 20px rgba(255, 255, 255, 0.06), 0 14px 40px -8px rgba(0, 0, 0, 0.65);
+  --navbar-open-bg: rgba(17, 17, 16, 0.42);
+  --navbar-bg-image: linear-gradient(160deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.06) 100%);
+  --navbar-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.06) 30%, rgba(255, 255, 255, 0.02) 60%, rgba(255, 255, 255, 0.4) 100%);
 }
 
 * {
@@ -291,6 +293,19 @@ section {
   scroll-margin-top: 6.5rem;
 }
 
+/* Canvas dot field: each dot reacts to the cursor individually (see AmbientDots.tsx). */
+.hero-ambient-dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 46%, #000 0%, rgba(0, 0, 0, 0.9) 55%, transparent 92%);
+  mask-image: radial-gradient(ellipse at 50% 46%, #000 0%, rgba(0, 0, 0, 0.9) 55%, transparent 92%);
+  opacity: 1;
+}
+
 /* Floating Capsule Navbar */
 /* Single Unified Floating Liquid Glass Navbar Container */
 .navbar {
@@ -298,22 +313,25 @@ section {
   top: calc(0.75rem + env(safe-area-inset-top, 0px));
   left: 0;
   right: 0;
+  /* Keep the glass effect subtle: large blur radii are expensive to repaint. */
   margin: 0 auto;
   width: 90%;
   max-width: 900px;
   z-index: 50;
-  border-radius: 9999px;
+  /* 28px = half the 3.5rem bar height: identical pill shape, but interpolates cleanly when opening. */
+  border-radius: 28px;
+  contain: paint;
   background: var(--navbar-bg);
   background-image: var(--navbar-bg-image);
-  -webkit-backdrop-filter: blur(28px) saturate(200%);
-  backdrop-filter: blur(28px) saturate(200%);
+  /* Liquid glass: low blur keeps the backdrop clear; saturation/brightness add the lens tint. */
+  -webkit-backdrop-filter: blur(4px) saturate(185%) brightness(1.06);
+  backdrop-filter: blur(4px) saturate(185%) brightness(1.06);
   border: 1px solid var(--navbar-border);
   box-shadow: var(--navbar-highlight);
   overflow: hidden;
-  transition: border-radius 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
-              background-color 0.25s ease,
-              border-color 0.25s ease,
-              box-shadow 0.25s ease;
+  transition: background-color 0.28s ease,
+              border-color 0.28s ease,
+              box-shadow 0.28s ease;
 }
 
 @media (hover: hover) {
@@ -323,17 +341,52 @@ section {
 }
 
 .navbar::before {
-  display: none;
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  /* Curved specular sheen along the top edge, like light on a glass lens. */
+  background: radial-gradient(120% 70% at 30% -20%, rgba(255, 255, 255, 0.28), transparent 55%);
+  z-index: 0;
+}
+
+/* Bright refractive rim: gradient border drawn with a mask, no filters required. */
+.navbar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  background: var(--navbar-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.navbar > nav {
+  position: relative;
+  z-index: 1;
 }
 
 .navbar-open {
   border-radius: 28px !important;
   background: var(--navbar-open-bg) !important;
   background-image: var(--navbar-bg-image) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
-  backdrop-filter: blur(28px) saturate(200%) !important;
+  /* Blur intentionally unchanged when opening: changing backdrop-filter mid-animation causes jank. */
   border-color: var(--navbar-border) !important;
   box-shadow: var(--navbar-highlight), 0 20px 40px -10px var(--glow-color) !important;
+}
+
+/* Older browsers and constrained graphics stacks get a clean opaque-tint fallback. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .navbar,
+  .navbar-open {
+    background-image: none !important;
+    background-color: var(--navbar-bg) !important;
+  }
 }
 
 .nav-content {
@@ -346,16 +399,16 @@ section {
   z-index: 1;
 }
 
-/* Pre-Mounted CSS Grid Wrapper (Zero DOM Mount, Instant Expand) */
+/* Pre-mounted CSS grid wrapper: height eases open; contents reveal with compositor-only properties. */
 .card-nav-dropdown-wrapper {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: grid-template-rows 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-              opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1),
-              visibility 0.18s step-end;
+  transition: grid-template-rows 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.16s ease,
+              visibility 0.22s step-end;
 }
 
 .card-nav-dropdown-wrapper.is-open {
@@ -363,20 +416,44 @@ section {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: grid-template-rows 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-              opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1),
-              visibility 0.18s step-start;
+  transition: grid-template-rows 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+              opacity 0.2s ease,
+              visibility 0.28s step-start;
 }
 
 .card-nav-dropdown-inner {
   overflow: hidden;
+  min-height: 0;
   padding: 0 1.5rem;
-  transition: padding 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.card-nav-dropdown-wrapper.is-open .card-nav-dropdown-inner {
-  padding: 0.5rem 1.5rem 1.5rem;
+/* Spacing lives on children (not animated padding) so opening doesn't relayout padding each frame. */
+.card-nav-dropdown-inner > .card-nav-grid {
+  margin-top: 0.5rem;
 }
+
+.card-nav-dropdown-inner > .card-nav-footer {
+  margin-bottom: 1.5rem;
+}
+
+@keyframes nav-item-in {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+    scale: 0.97;
+  }
+}
+
+.card-nav-dropdown-wrapper.is-open .card-nav-item,
+.card-nav-dropdown-wrapper.is-open .card-nav-footer {
+  animation: nav-item-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.card-nav-dropdown-wrapper.is-open .card-nav-item:nth-child(1) { animation-delay: 0.02s; }
+.card-nav-dropdown-wrapper.is-open .card-nav-item:nth-child(2) { animation-delay: 0.045s; }
+.card-nav-dropdown-wrapper.is-open .card-nav-item:nth-child(3) { animation-delay: 0.07s; }
+.card-nav-dropdown-wrapper.is-open .card-nav-item:nth-child(4) { animation-delay: 0.095s; }
+.card-nav-dropdown-wrapper.is-open .card-nav-footer { animation-delay: 0.12s; }
 
 .logo {
   font-family: var(--font-mono);
@@ -479,9 +556,9 @@ section {
   justify-content: space-between;
   min-height: 130px;
   padding: 1.25rem;
-  background: #fcfaf5;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: inset 0 1px 1px #ffffff, 0 6px 18px -4px rgba(0, 0, 0, 0.06);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.18));
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(255, 255, 255, 0.35), 0 6px 18px -6px rgba(42, 37, 32, 0.12);
   border-radius: 18px;
   text-decoration: none;
   text-align: left;
@@ -492,9 +569,9 @@ section {
 }
 
 [data-theme="dark"] .card-nav-item {
-  background: #191918;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 6px 18px -4px rgba(0, 0, 0, 0.4);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 -1px 1px rgba(255, 255, 255, 0.05), 0 6px 18px -6px rgba(0, 0, 0, 0.45);
 }
 
 .card-nav-item:hover {
@@ -599,9 +676,8 @@ section {
   .navbar-top-pill,
   .navbar-dropdown-card,
   .navbar {
-    -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
-    backdrop-filter: blur(28px) saturate(200%) !important;
-    transform: translateZ(0);
+    -webkit-backdrop-filter: blur(4px) saturate(185%) brightness(1.06) !important;
+    backdrop-filter: blur(4px) saturate(185%) brightness(1.06) !important;
   }
 
   .card-nav-grid {
@@ -1297,11 +1373,6 @@ section {
 }
 
 @media (max-width: 768px) {
-  .navbar,
-  .card-nav-dropdown-wrapper,
-  .card-nav-dropdown-inner {
-    transition: none !important;
-  }
   .resume-viewer-overlay {
     padding: 0;
   }

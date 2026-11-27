@@ -64,6 +64,27 @@ const projectsData: Project[] = [
     lossCurve: [3.5, 2.8, 2.1, 1.8, 1.5, 1.35, 1.28, 1.22, 1.20, 1.19]
   },
   {
+    title: "Observability Stack as Code",
+    subtitle: "Production-Ready Metrics, Logs & Alerting Platform",
+    date: "Oct 2026",
+    technologies: ["Python", "Prometheus", "Grafana", "Loki", "Promtail", "Alertmanager", "Docker Compose"],
+    points: [
+      "Built a reproducible observability platform with Docker Compose, combining Prometheus metrics, Loki log aggregation, Promtail log shipping, and Alertmanager notifications.",
+      "Provisioned Grafana dashboards and data sources from version-controlled configuration, with GitHub Actions checks for stack and dashboard validity."
+    ],
+    github: "https://github.com/SaiNanduVajhala/observabilty-stack",
+    details: [
+      "Instrumented a Python REST API with Prometheus metrics and structured JSON logs. Prometheus scrapes the application every five seconds, while Promtail ships logs to Loki for correlated exploration in Grafana.",
+      "Defined TargetDown, HighErrorRate, and HighP95Latency alert rules as code and routed alerts through Alertmanager. A load generator can exercise error and latency scenarios for verification.",
+      "Automated provisioning and validation with Git-tracked Grafana dashboards and data sources, Docker Compose health checks, and GitHub Actions checks for Compose, Prometheus rules, YAML, and dashboard syntax."
+    ],
+    metrics: [
+      { label: "Metrics Scrape Interval", value: "5s" },
+      { label: "Alert Scenarios", value: "3" },
+      { label: "Core Services", value: "7" }
+    ]
+  },
+  {
     title: "Emotion-Aware Assistant",
     subtitle: "Real-Time Voice Assistant with Full-Duplex",
     date: "Nov 2025 – Mar 2026",
@@ -140,7 +161,7 @@ interface ProjectCardContentProps {
 
 const ProjectCardContent: React.FC<ProjectCardContentProps> = ({ project, idx, isActive, onOpenSpec }) => {
   return (
-    <SpotlightCard style={{ padding: 0, height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <SpotlightCard enableSpotlight={false} style={{ padding: 0, height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div className="project-card-inner" style={{ padding: '1.65rem 1.85rem', display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
         <div>
           {/* Header Row: Subtitle + Date */}
@@ -308,7 +329,7 @@ export const Carousel: React.FC = memo(() => {
   }, []);
 
   return (
-    <div ref={containerRef} style={{ position: 'relative', height: isMobile ? 'auto' : '180vh', margin: '0 0 1.5rem 0' }}>
+    <div ref={containerRef} style={{ position: 'relative', height: isMobile ? 'auto' : '240vh', margin: '0 0 1.5rem 0' }}>
       {isMobile ? (
         /* Mobile Only: Touch-Swipe Fluid Card Showcase */
         <div style={{ position: 'relative', width: '100%', maxWidth: '640px', margin: '0 auto' }}>

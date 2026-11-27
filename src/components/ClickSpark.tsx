@@ -31,7 +31,8 @@ export const ClickSpark: React.FC<ClickSparkProps> = ({
     }
 
     let sparks: Spark[] = [];
-    let animationFrameId: number;
+    // The loop only runs while sparks are alive; idle pages pay no per-frame cost.
+    let animationFrameId: number | null = null;
 
     const resizeCanvas = () => {
       canvas.width = canvas.clientWidth;
@@ -57,11 +58,16 @@ export const ClickSpark: React.FC<ClickSparkProps> = ({
           size: Math.random() * 3 + sparkSize - 4
         });
       }
+
+      if (animationFrameId === null) {
+        animationFrameId = requestAnimationFrame(updateAndDraw);
+      }
     };
 
-    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('pointerdown', handlePointerDown, { passive: true });
 
-    const updateAndDraw = () => {
+    function updateAndDraw() {
+      if (!ctx || !canvas) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       for (let i = sparks.length - 1; i >= 0; i--) {
@@ -92,15 +98,13 @@ export const ClickSpark: React.FC<ClickSparkProps> = ({
         ctx.restore();
       }
 
-      animationFrameId = requestAnimationFrame(updateAndDraw);
-    };
-
-    updateAndDraw();
+      animationFrameId = sparks.length ? requestAnimationFrame(updateAndDraw) : null;
+    }
 
     return () => {
       window.removeEventListener('resize', resizeCanvas);
       window.removeEventListener('pointerdown', handlePointerDown);
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
     };
   }, [sparkColor, sparkSize, sparkCount, sparkSpeed]);
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { motion } from 'framer-motion';
 import { BlurText } from './BlurText';
+import { AmbientDots } from './AmbientDots';
 
 // ── Shooting Stars (inlined) ──
 interface ShootingStarData {
@@ -118,6 +119,8 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
         boxSizing: 'border-box'
       }}
     >
+      <AmbientDots />
+
       {/* Subtle ambient glow following the mouse, highly aesthetic & lightweight — desktop only */}
       {!isMobile && (
         <div
