@@ -1,11 +1,11 @@
 import React, { memo, useState } from 'react';
 import { SpotlightCard } from './SpotlightCard';
 
-import { 
-  CpuIcon, 
-  AwardIcon, 
-  TargetIcon, 
-  ExternalArrowIcon, 
+import {
+  CpuIcon,
+  AwardIcon,
+  TargetIcon,
+  ExternalArrowIcon,
   CheckIcon,
   TrophyIcon
 } from './Icons';
@@ -112,19 +112,19 @@ export const BentoGrid: React.FC = memo(() => {
             Active in algorithmic programming challenges and data structure optimization:
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', fontFamily: 'var(--font-mono)', fontSize: '0.72rem', marginTop: '0.1rem' }}>
-            <a 
-              href="https://leetcode.com/u/5a1tama/" 
-              target="_blank" 
-              rel="noreferrer" 
+            <a
+              href="https://leetcode.com/u/5a1tama/"
+              target="_blank"
+              rel="noreferrer"
               style={{ display: 'flex', justifyContent: 'space-between', color: 'inherit', textDecoration: 'none', borderBottom: '1px solid var(--border-light)', paddingBottom: '0.35rem' }}
             >
               <span>LeetCode: 5a1tama</span>
               <span style={{ color: 'var(--accent)', display: 'flex', alignItems: 'center' }}><ExternalArrowIcon /></span>
             </a>
-            <a 
-              href="https://www.hackerrank.com/profile/vajhalasainandu" 
-              target="_blank" 
-              rel="noreferrer" 
+            <a
+              href="https://www.hackerrank.com/profile/vajhalasainandu"
+              target="_blank"
+              rel="noreferrer"
               style={{ display: 'flex', justifyContent: 'space-between', color: 'inherit', textDecoration: 'none' }}
             >
               <span>HackerRank: vajhalasainandu</span>
@@ -134,7 +134,7 @@ export const BentoGrid: React.FC = memo(() => {
         </div>
       </SpotlightCard>
 
-      {/* GitHub Profile Tech Stack Matrix (Spans 2 columns) */}
+      {/* GitHub Profile Tech Stack (Spans 2 columns) */}
       <div className="bento-span-2">
         <SpotlightCard className="bento-card">
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', height: '100%' }}>

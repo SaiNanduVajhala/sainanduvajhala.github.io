@@ -1,10 +1,14 @@
-import React, { useState, useEffect, useCallback, useRef, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo, Suspense } from 'react';
 import { Navbar } from './components/Navbar';
 import { ClickSpark } from './components/ClickSpark';
 import { Hero } from './components/Hero';
-import { BentoGrid } from './components/BentoGrid';
+import { DomainMarquee } from './components/DomainMarquee';
+import { AboutDossier } from './components/AboutDossier';
 import { Carousel } from './components/Carousel';
 import { Timeline } from './components/Timeline';
+import { AsciiHorizon } from './components/AsciiHorizon';
+import { CommandMenu, type CommandAction } from './components/CommandMenu';
+import { Magnetic } from './components/Magnetic';
 import { MailIcon, CopyIcon } from './components/Icons';
 
 // Code-split & Lazy-loaded Resume Viewer Overlay Component
@@ -19,6 +23,7 @@ function App() {
 
   const [copied, setCopied] = useState(false);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
+  const [isCommandOpen, setIsCommandOpen] = useState(false);
   const scrollPosRef = useRef<number>(0);
 
   const handleOpenResume = useCallback(() => {
@@ -56,28 +61,67 @@ function App() {
     setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
+  const scrollToSection = useCallback((id: string) => {
+    const target = document.getElementById(id);
+    if (target) {
+      const y = target.getBoundingClientRect().top + (window.scrollY || window.pageYOffset) - 90;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandOpen(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const commandActions = useMemo<CommandAction[]>(() => [
+    { id: 'nav-about', group: 'Navigate', label: 'go.to(.about())', hint: '#about', run: () => scrollToSection('about') },
+    { id: 'nav-systems', group: 'Navigate', label: 'go.to(.systems())', hint: '#systems', run: () => scrollToSection('systems') },
+    { id: 'nav-chronology', group: 'Navigate', label: 'go.to(.chronology())', hint: '#chronology', run: () => scrollToSection('chronology') },
+    { id: 'nav-contact', group: 'Navigate', label: 'go.to(.contactme())', hint: '#contact', run: () => scrollToSection('contact') },
+    { id: 'act-resume', group: 'Actions', label: 'open.resume()', hint: 'PDF viewer', run: handleOpenResume },
+    { id: 'act-email', group: 'Actions', label: 'copy.email()', hint: 'vajhalasainandu@gmail.com', run: handleContactClick },
+    { id: 'act-theme', group: 'Actions', label: `theme.set(${theme === 'dark' ? 'light' : 'dark'})`, hint: 'toggle mode', run: toggleTheme },
+    { id: 'lnk-github', group: 'Links', label: 'open.github()', hint: 'SaiNanduVajhala', run: () => window.open('https://github.com/SaiNanduVajhala', '_blank', 'noopener,noreferrer') },
+    { id: 'lnk-linkedin', group: 'Links', label: 'open.linkedin()', hint: 'vajhala-sai-nandu', run: () => window.open('https://linkedin.com/in/vajhala-sai-nandu', '_blank', 'noopener,noreferrer') },
+    { id: 'lnk-kaggle', group: 'Links', label: 'open.kaggle()', hint: 'vajhalasainandu', run: () => window.open('https://kaggle.com/vajhalasainandu', '_blank', 'noopener,noreferrer') }
+  ], [scrollToSection, handleOpenResume, handleContactClick, toggleTheme, theme]);
+
   return (
     <div className="app-container">
       {/* Dynamic Click Spark emitter */}
       <ClickSpark sparkColor={theme === 'dark' ? '#a3b59e' : '#788a73'} sparkSize={10} sparkCount={10} sparkSpeed={3} />
 
       {/* Floating Capsule Header */}
-      <Navbar theme={theme} toggleTheme={toggleTheme} />
+      <Navbar
+        theme={theme}
+        toggleTheme={toggleTheme}
+        onOpenCommandMenu={() => setIsCommandOpen(true)}
+      />
 
       {/* Hero Component */}
       <Hero onOpenResume={handleOpenResume} />
 
+      {/* Edge-Faded Domain Marquee */}
+      <DomainMarquee />
+
       {/* Main Content Layout */}
       <main id="main-content" className="max-width-wrapper" style={{ position: 'relative', zIndex: 10 }}>
-        {/* Bento Grid (About) */}
-        <section id="about" style={{ padding: '2.5rem 0 2rem', marginTop: '1.5rem' }}>
+        {/* Editorial Split Dossier (About) */}
+        <section id="about" style={{ padding: '2.5rem 0 3rem', marginTop: '1.5rem' }}>
           <h2 style={{ fontSize: '1.65rem', fontWeight: 900, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: '0.4rem' }}>
             .about()
           </h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', fontWeight: 500, lineHeight: '1.55', marginBottom: '1.5rem' }}>
-            B.Tech Computer Science student specializing in AI & Machine Learning, with expertise in deep learning models, low-latency audio assistants, and graph-based cognitive memory loops.
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', fontWeight: 500, lineHeight: '1.55', marginBottom: '1.75rem' }}>
+            Engineering profile, technical stack, verified credentials, and hackathon builds.
           </p>
-          <BentoGrid />
+          <AboutDossier />
         </section>
 
         {/* Systems & Architecture (Projects Carousel) */}
@@ -106,55 +150,62 @@ function App() {
           </p>
 
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
-            <button
-              onClick={handleContactClick}
-              type="button"
-              aria-label="Copy email address to clipboard"
-              title="Click to copy email address"
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.85rem',
-                color: 'var(--text-primary)',
-                background: 'var(--card-bg)',
-                padding: '0.65rem 1.4rem',
-                borderRadius: '9999px',
-                border: '1px solid var(--card-border)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.6rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              <span>{copied ? 'copied.to.clipboard()' : 'vajhalasainandu@gmail.com'}</span>
-              <CopyIcon size={14} />
-            </button>
+            <Magnetic>
+              <button
+                onClick={handleContactClick}
+                type="button"
+                aria-label="Copy email address to clipboard"
+                title="Click to copy email address"
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.85rem',
+                  color: 'var(--text-primary)',
+                  background: 'var(--card-bg)',
+                  padding: '0.65rem 1.4rem',
+                  borderRadius: '9999px',
+                  border: '1px solid var(--card-border)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.6rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease'
+                }}
+              >
+                <span>{copied ? 'copied.to.clipboard()' : 'vajhalasainandu@gmail.com'}</span>
+                <CopyIcon size={14} />
+              </button>
+            </Magnetic>
 
-            <a
-              href="mailto:vajhalasainandu@gmail.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-primary"
-              style={{
-                padding: '0.65rem 1.6rem',
-                borderRadius: '9999px',
-                fontSize: '0.85rem',
-                fontFamily: 'var(--font-mono)',
-                textDecoration: 'none',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                transition: 'all 0.3s ease'
-              }}
-            >
-              <MailIcon size={14} />
-              send.email()
-            </a>
+            <Magnetic>
+              <a
+                href="mailto:vajhalasainandu@gmail.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
+                style={{
+                  padding: '0.65rem 1.6rem',
+                  borderRadius: '9999px',
+                  fontSize: '0.85rem',
+                  fontFamily: 'var(--font-mono)',
+                  textDecoration: 'none',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  transition: 'all 0.3s ease'
+                }}
+              >
+                <MailIcon size={14} />
+                send.email()
+              </a>
+            </Magnetic>
           </div>
         </section>
       </main>
+
+      {/* Subtle ASCII Horizon & Signature above footer */}
+      <AsciiHorizon />
 
       {/* Semantic Accessible Site Footer */}
       <footer className="site-footer" role="contentinfo">
@@ -180,6 +231,13 @@ function App() {
           <ResumeViewer onClose={handleCloseResume} />
         </Suspense>
       )}
+
+      {/* Global Command Menu (⌘K / Ctrl+K) */}
+      <CommandMenu
+        isOpen={isCommandOpen}
+        onClose={() => setIsCommandOpen(false)}
+        actions={commandActions}
+      />
     </div>
   );
 }

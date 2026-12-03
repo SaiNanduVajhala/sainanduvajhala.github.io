@@ -16,6 +16,7 @@ import {
 interface NavbarProps {
   theme: 'dark' | 'light';
   toggleTheme: () => void;
+  onOpenCommandMenu: () => void;
 }
 
 const menuItems = [
@@ -45,7 +46,7 @@ const menuItems = [
   }
 ];
 
-export const Navbar: React.FC<NavbarProps> = memo(({ theme, toggleTheme }) => {
+export const Navbar: React.FC<NavbarProps> = memo(({ theme, toggleTheme, onOpenCommandMenu }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const toggleMenu = useCallback(() => {
@@ -91,6 +92,16 @@ export const Navbar: React.FC<NavbarProps> = memo(({ theme, toggleTheme }) => {
           </a>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <button
+              type="button"
+              onClick={onOpenCommandMenu}
+              className="nav-cmd-btn"
+              aria-label="Open command menu (Ctrl+K or Cmd+K)"
+              title="Command menu (⌘K / Ctrl+K)"
+            >
+              <span className="nav-cmd-label">cmd</span>
+              <kbd className="nav-cmd-kbd">⌘K</kbd>
+            </button>
             <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
             <button
               onClick={toggleMenu}
