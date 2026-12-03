@@ -237,7 +237,7 @@ export const AboutDossier: React.FC = memo(() => {
             <h4 id="about-hack-heading" className="about-section-title">
               <span className="about-section-index">03 /</span>
               <span className="about-section-icon"><TrophyIcon /></span>
-              <span>Hackathons &amp; Engineering Showcase</span>
+              <span>Hackathons &amp; Showcase</span>
             </h4>
           </div>
 

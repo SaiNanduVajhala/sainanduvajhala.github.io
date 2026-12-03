@@ -1,9 +1,11 @@
-import React, { useState, useEffect, useRef, memo } from 'react';
+import React, { useState, useEffect, useRef, Suspense, memo } from 'react';
 import { motion } from 'framer-motion';
 import { BlurText } from './BlurText';
-import { AmbientDots } from './AmbientDots';
+// import { AmbientDots } from './AmbientDots';
 import { Magnetic } from './Magnetic';
 import { Highlighter } from './Highlighter';
+
+const PaperResume3D = React.lazy(() => import('./PaperResume3D'));
 
 // ── Shooting Stars (canvas-rendered, zero React re-renders per frame) ──
 interface ShootingStarData {
@@ -257,7 +259,7 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
         boxSizing: 'border-box'
       }}
     >
-      <AmbientDots />
+      {/* <AmbientDots /> */}
 
       {/* Subtle ambient glow following the mouse — pure GPU transform, zero React re-renders */}
       {!isMobile && (
@@ -293,13 +295,13 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
         />
       )}
 
-      {/* Desktop Floating activation function badges (GPU CSS keyframes) */}
+      {/* Desktop Floating activation function badges (commented out)
       <div className="desktop-only-badges">
         <div
           style={{
             position: 'absolute',
-            top: '25%',
-            left: 'calc(50% - 440px)',
+            top: '15%',
+            left: '2.5%',
             background: 'var(--card-bg)',
             border: '1px solid var(--card-border)',
             borderRadius: '8px',
@@ -307,7 +309,7 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
             fontSize: '0.65rem',
             fontFamily: 'var(--font-mono)',
             color: 'var(--accent)',
-            opacity: 0.8,
+            opacity: 0.78,
             pointerEvents: 'none'
           }}
           className="hero-floating-badge hero-badge-float-1"
@@ -318,8 +320,8 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
         <div
           style={{
             position: 'absolute',
-            top: '32%',
-            right: 'calc(50% - 440px)',
+            top: '16%',
+            right: '2.5%',
             background: 'var(--card-bg)',
             border: '1px solid var(--card-border)',
             borderRadius: '8px',
@@ -327,7 +329,7 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
             fontSize: '0.65rem',
             fontFamily: 'var(--font-mono)',
             color: 'var(--accent)',
-            opacity: 0.8,
+            opacity: 0.78,
             pointerEvents: 'none'
           }}
           className="hero-floating-badge hero-badge-float-2"
@@ -338,8 +340,8 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
         <div
           style={{
             position: 'absolute',
-            bottom: '30%',
-            left: 'calc(50% - 440px)',
+            bottom: '18%',
+            left: '3%',
             background: 'var(--card-bg)',
             border: '1px solid var(--card-border)',
             borderRadius: '8px',
@@ -347,7 +349,7 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
             fontSize: '0.65rem',
             fontFamily: 'var(--font-mono)',
             color: 'var(--accent)',
-            opacity: 0.8,
+            opacity: 0.78,
             pointerEvents: 'none'
           }}
           className="hero-floating-badge hero-badge-float-3"
@@ -358,8 +360,8 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
         <div
           style={{
             position: 'absolute',
-            bottom: '28%',
-            right: 'calc(50% - 440px)',
+            bottom: '16%',
+            right: '3%',
             background: 'var(--card-bg)',
             border: '1px solid var(--card-border)',
             borderRadius: '8px',
@@ -367,7 +369,7 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
             fontSize: '0.65rem',
             fontFamily: 'var(--font-mono)',
             color: 'var(--accent)',
-            opacity: 0.8,
+            opacity: 0.78,
             pointerEvents: 'none'
           }}
           className="hero-floating-badge hero-badge-float-4"
@@ -375,209 +377,169 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
           tanh(x) = (eˣ - e⁻ˣ) / (eˣ + e⁻ˣ)
         </div>
       </div>
+      */}
 
-      {/* Hero Header Wrapper */}
-      <div style={{ zIndex: 5, padding: '0 1rem' }}>
-        <h1
-          className="hero-title"
-          style={{
-            fontSize: 'clamp(2.75rem, 7vw, 4.5rem)',
-            fontWeight: 900,
-            color: 'var(--text-primary)',
-            letterSpacing: '-0.04em',
-            lineHeight: 1.05,
-            marginBottom: '1rem'
-          }}
-        >
-          <span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
-            <BlurText
-              text="Sai Nandu "
-              delay={40}
-              animateBy="letters"
-              style={{ color: 'var(--text-primary)' }}
-            />
-          </span>
-          <span className="hero-name-second-line">
-            <BlurText
-              text="Vajhala"
-              delay={40}
-              animateBy="letters"
-              style={{ color: 'var(--text-primary)' }}
-            />
-          </span>
-        </h1>
+      {/* Split Hero Content Wrapper */}
+      <div className={`hero-split-grid ${!isMobile ? 'has-paper' : ''}`}>
+        <div className="hero-copy-col">
+          <motion.div
+            className="hero-status-pill"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25, duration: 0.45 }}
+          >
+            <span className="hero-status-glyph" aria-hidden="true">✦</span>
+            <span className="hero-shiny-text">Open for AI / ML Engineering Roles</span>
+          </motion.div>
 
-        {/* Subtitle Tagline */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.55, duration: 0.5 }}
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 'clamp(0.72rem, 2.5vw, 0.8rem)',
-            color: 'var(--accent)',
-            fontWeight: 600,
-            letterSpacing: '0.2em',
-            textTransform: 'uppercase',
-            marginBottom: '1.25rem'
-          }}
-        >
-          <span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>[AI & Machine Learning</span>{' '}
-          <span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>Engineer]</span>
-        </motion.div>
-
-        {/* Intro statement to fill blank space */}
-        <motion.p
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 0.85, y: 0 }}
-          transition={{ delay: 0.65, duration: 0.5 }}
-          style={{
-            maxWidth: '560px',
-            margin: '0 auto 2rem',
-            fontSize: 'clamp(0.88rem, 2.5vw, 1rem)',
-            color: 'var(--text-secondary)',
-            lineHeight: 1.6,
-            fontWeight: 400
-          }}
-        >
-          Specializing in{' '}
-          <Highlighter variant="mark" delay={0.75}>low-latency AI agents</Highlighter>,{' '}
-          <Highlighter variant="underline" delay={0.95}>real-time audio assistants</Highlighter>, and graph-based cognitive memory loops.
-        </motion.p>
-
-        {/* Action Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.75, duration: 0.5 }}
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: '1rem',
-            flexWrap: 'wrap',
-            marginBottom: '1rem'
-          }}
-        >
-          <Magnetic>
-            <button
-              onClick={(e) => {
-                e.preventDefault();
-                if (onOpenResume) {
-                  onOpenResume();
-                }
-              }}
-              className="btn btn-primary"
-              style={{
-                padding: '0.65rem 1.6rem',
-                borderRadius: '9999px',
-                fontSize: '0.8rem',
-                fontFamily: 'var(--font-mono)',
-                textDecoration: 'none',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                border: 'none',
-                background: 'var(--accent)',
-                color: 'var(--accent-foreground)',
-                fontWeight: 600,
-                boxShadow: '0 4px 14px rgba(0,0,0,0.1)'
-              }}
-              type="button"
-              aria-label="View Resume"
-            >
-              <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="16" y1="13" x2="8" y2="13" />
-                <line x1="16" y1="17" x2="8" y2="17" />
-                <polyline points="10 9 9 9 8 9" />
-              </svg>
-              view.resume()
-            </button>
-          </Magnetic>
-
-          <Magnetic>
-            <a
-              href="#systems"
-              onClick={(e) => handleDirectScroll(e, 'systems')}
-              className="btn btn-secondary"
-              style={{
-                padding: '0.65rem 1.6rem',
-                borderRadius: '9999px',
-                fontSize: '0.8rem',
-                fontFamily: 'var(--font-mono)',
-                textDecoration: 'none',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                border: '1px solid var(--card-border)',
-                background: 'var(--card-bg)',
-                color: 'var(--text-primary)',
-                fontWeight: 600
-              }}
-              aria-label="See Projects"
-            >
-              <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
-                <polygon points="12 2 2 7 12 12 22 7 12 2" />
-                <polyline points="2 17 12 22 22 17" />
-                <polyline points="2 12 12 17 22 12" />
-              </svg>
-              see.projects()
-            </a>
-          </Magnetic>
-        </motion.div>
-      </div>
-
-      {/* Explore indicator */}
-      <motion.a
-        href="#about"
-        onClick={(e) => handleDirectScroll(e, 'about')}
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 0.6, y: 0 }}
-        transition={{ delay: 0.9, duration: 0.5 }}
-        style={{
-          position: 'absolute',
-          bottom: '2.5rem',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '0.45rem',
-          textDecoration: 'none',
-          color: 'var(--text-muted)',
-          fontSize: '0.68rem',
-          fontFamily: 'var(--font-mono)',
-          cursor: 'pointer',
-          zIndex: 5
-        }}
-        whileHover={{ scale: 1.05, color: 'var(--accent)', opacity: 1 }}
-      >
-        <div
-          style={{
-            width: '18px',
-            height: '28px',
-            borderRadius: '9px',
-            border: '1.5px solid var(--text-muted)',
-            position: 'relative',
-            display: 'flex',
-            justifyContent: 'center',
-            paddingTop: '4px'
-          }}
-        >
-          <div
-            className="hero-scroll-dot"
+          <h1
+            className="hero-title"
             style={{
-              width: '3px',
-              height: '5px',
-              borderRadius: '1px',
-              backgroundColor: 'var(--text-muted)'
+              fontSize: 'clamp(2.85rem, 5.4vw, 4.75rem)',
+              fontWeight: 900,
+              color: 'var(--text-primary)',
+              letterSpacing: '-0.04em',
+              lineHeight: 1.03,
+              marginBottom: '1rem'
             }}
-          />
+          >
+            <span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
+              <BlurText
+                text="Sai Nandu "
+                delay={40}
+                animateBy="letters"
+                style={{ color: 'var(--text-primary)' }}
+              />
+            </span>
+            <span className="hero-name-second-line">
+              <BlurText
+                text="Vajhala"
+                delay={40}
+                animateBy="letters"
+                style={{ color: 'var(--text-primary)' }}
+              />
+            </span>
+          </h1>
+
+          {/* Subtitle Tagline */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.55, duration: 0.5 }}
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: 'clamp(0.72rem, 2.5vw, 0.8rem)',
+              color: 'var(--accent)',
+              fontWeight: 600,
+              letterSpacing: '0.2em',
+              textTransform: 'uppercase',
+              marginBottom: '1.25rem'
+            }}
+          >
+            <span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>[AI &amp; Machine Learning</span>{' '}
+            <span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>Engineer]</span>
+          </motion.div>
+
+          {/* Intro statement */}
+          <motion.p
+            className="hero-intro-copy"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 0.88, y: 0 }}
+            transition={{ delay: 0.65, duration: 0.5 }}
+          >
+            Specializing in{' '}
+            <Highlighter variant="mark" delay={0.75}>low-latency AI agents</Highlighter>,{' '}
+            <Highlighter variant="underline" delay={0.95}>real-time audio assistants</Highlighter>, and graph-based cognitive memory loops.
+          </motion.p>
+
+          {/* Action Buttons */}
+          <motion.div
+            className="hero-cta-row"
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.75, duration: 0.5 }}
+          >
+            <Magnetic>
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (onOpenResume) {
+                    onOpenResume();
+                  }
+                }}
+                className="btn btn-primary"
+                style={{
+                  padding: '0.65rem 1.6rem',
+                  borderRadius: '9999px',
+                  fontSize: '0.8rem',
+                  fontFamily: 'var(--font-mono)',
+                  textDecoration: 'none',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  border: 'none',
+                  background: 'var(--accent)',
+                  color: 'var(--accent-foreground)',
+                  fontWeight: 600,
+                  boxShadow: '0 4px 14px rgba(0,0,0,0.1)'
+                }}
+                type="button"
+                aria-label="View Resume"
+              >
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" y1="13" x2="8" y2="13" />
+                  <line x1="16" y1="17" x2="8" y2="17" />
+                  <polyline points="10 9 9 9 8 9" />
+                </svg>
+                view.resume()
+              </button>
+            </Magnetic>
+
+            <Magnetic>
+              <a
+                href="#systems"
+                onClick={(e) => handleDirectScroll(e, 'systems')}
+                className="btn btn-secondary"
+                style={{
+                  padding: '0.65rem 1.6rem',
+                  borderRadius: '9999px',
+                  fontSize: '0.8rem',
+                  fontFamily: 'var(--font-mono)',
+                  textDecoration: 'none',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  border: '1px solid var(--card-border)',
+                  background: 'var(--card-bg)',
+                  color: 'var(--text-primary)',
+                  fontWeight: 600
+                }}
+                aria-label="See Projects"
+              >
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                  <polyline points="2 17 12 22 22 17" />
+                  <polyline points="2 12 12 17 22 12" />
+                </svg>
+                see.projects()
+              </a>
+            </Magnetic>
+          </motion.div>
         </div>
-        scroll.explore()
-      </motion.a>
+
+        {/* Right Side: Interactive 3D Physics Paper Resume (Desktop) */}
+        {!isMobile && (
+          <div className="hero-paper-col">
+            <Suspense fallback={<div className="hero-paper-skeleton" />}>
+              <PaperResume3D onOpenResume={() => onOpenResume?.()} />
+            </Suspense>
+          </div>
+        )}
+      </div>
     </section>
   );
 });

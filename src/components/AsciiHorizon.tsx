@@ -160,7 +160,7 @@ export const AsciiHorizon: React.FC = memo(() => {
     >
       <pre ref={preRef} className="ascii-horizon-art" />
       <div className="ascii-horizon-signature">
-        <span className="ascii-sig-glyph">//</span>
+        <span className="ascii-sig-glyph"></span>
         <span>vsn.horizon()</span>
         <span className="ascii-sig-glyph">·</span>
         <span>crafted in code &amp; silicon</span>

@@ -848,6 +848,178 @@ section {
   border-top: 1px solid var(--card-border);
 }
 
+/* Split Hero Layout + 3D Physics Paper Resume */
+.hero-split-grid {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  gap: 2.25rem;
+}
+
+.hero-copy-col {
+  text-align: center;
+  min-width: 0;
+}
+
+.hero-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.85rem;
+  margin-bottom: 1.15rem;
+  border-radius: 9999px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.hero-status-glyph {
+  color: var(--accent);
+  font-size: 0.72rem;
+}
+
+@keyframes hero-shiny-sweep {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.hero-shiny-text {
+  background: linear-gradient(
+    110deg,
+    var(--text-muted) 35%,
+    var(--text-primary) 48%,
+    var(--accent) 52%,
+    var(--text-muted) 65%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  animation: hero-shiny-sweep 3.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-shiny-text {
+    animation: none;
+    background: none;
+    color: var(--text-secondary);
+  }
+}
+
+.hero-intro-copy {
+  max-width: 540px;
+  margin: 0 auto 1.75rem;
+  font-size: clamp(0.9rem, 2.5vw, 1.02rem);
+  color: var(--text-secondary);
+  line-height: 1.65;
+  font-weight: 400;
+}
+
+.hero-cta-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.hero-paper-col {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+}
+
+.hero-paper-stage {
+  width: 100%;
+  max-width: 470px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.hero-paper-canvas {
+  width: 100%;
+  height: clamp(400px, 60vh, 515px);
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+.hero-paper-canvas:active {
+  cursor: grabbing;
+}
+
+.hero-paper-canvas:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.hero-paper-skeleton {
+  width: 100%;
+  max-width: 400px;
+  height: 430px;
+}
+
+.hero-paper-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.hero-paper-dot {
+  color: var(--accent);
+}
+
+.hero-paper-open-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.hero-paper-open-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 900px) {
+  .hero-split-grid.has-paper {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 2.5rem;
+  }
+
+  .hero-split-grid.has-paper .hero-copy-col {
+    text-align: left;
+  }
+
+  .hero-split-grid.has-paper .hero-intro-copy {
+    margin: 0 0 2rem;
+  }
+
+  .hero-split-grid.has-paper .hero-cta-row {
+    justify-content: flex-start;
+  }
+}
+
 .hero-name-second-line {
   display: inline;
 }
@@ -858,6 +1030,12 @@ section {
 
 .mobile-only-badges {
   display: none;
+}
+
+@media (max-width: 1240px) {
+  .desktop-only-badges {
+    display: none !important;
+  }
 }
 
 @media (max-width: 768px) {
@@ -1139,18 +1317,22 @@ section {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.11em;
+  line-height: 1.35;
   color: var(--text-secondary);
   margin: 0;
 }
 
 .about-section-index {
   color: var(--accent);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .about-section-icon {
   color: var(--accent);
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .about-section-count {
@@ -1300,9 +1482,8 @@ section {
 .about-cert-row {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
   padding: 0.9rem 0.25rem;
 }
 
@@ -1310,12 +1491,15 @@ section {
   display: flex;
   align-items: flex-start;
   gap: 0.6rem;
+  flex: 1;
+  min-width: 0;
 }
 
 .about-cert-check {
   color: var(--accent);
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   margin-top: 0.18rem;
 }
 
@@ -1337,6 +1521,9 @@ section {
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--accent);
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 0.15rem;
 }
 
 /* Hackathons */
