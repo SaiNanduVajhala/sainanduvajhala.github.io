@@ -4,7 +4,7 @@ import { ClickSpark } from './components/ClickSpark';
 import { Hero } from './components/Hero';
 import { DomainMarquee } from './components/DomainMarquee';
 import { AboutDossier } from './components/AboutDossier';
-import { Carousel } from './components/Carousel';
+import { SystemsShowcase } from './components/SystemsShowcase';
 import { Timeline } from './components/Timeline';
 import { AsciiHorizon } from './components/AsciiHorizon';
 import { CommandMenu, type CommandAction } from './components/CommandMenu';
@@ -124,9 +124,9 @@ function App() {
           <AboutDossier />
         </section>
 
-        {/* Systems & Architecture (Projects Carousel) */}
-        <section id="systems" style={{ paddingTop: '1.5rem' }}>
-          <Carousel />
+        {/* Systems & Architecture (Blueprint Rows + Hover Telemetry) */}
+        <section id="systems" style={{ padding: '2.5rem 0 2rem' }}>
+          <SystemsShowcase />
         </section>
 
         {/* Chronology & Milestones (Timeline) */}
