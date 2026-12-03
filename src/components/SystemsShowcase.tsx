@@ -9,7 +9,7 @@ interface ProjectMetric {
 }
 
 interface SystemProject {
-  id: 'oneiros' | 'gpt2' | 'observability' | 'voice' | 'forecast' | 'crewai';
+  id: 'oneiros' | 'gpt2' | 'observability' | 'voice' | 'crewai';
   domain: string;
   title: string;
   subtitle: string;
@@ -123,31 +123,6 @@ const projectsData: SystemProject[] = [
     ],
     lossCurve: [120, 100, 85, 70, 62, 55, 48, 42, 38, 35],
     pipeline: ['16kHz Audio + 30fps', 'Whisper + GPT-4o', 'ElevenLabs TTS']
-  },
-  {
-    id: 'forecast',
-    domain: 'DEMAND ML',
-    title: 'Sales Forecasting Engine',
-    subtitle: 'End-to-End Demand Intelligence System',
-    date: 'July 2026',
-    technologies: ['Python', 'SARIMA', 'Prophet', 'XGBoost', 'Streamlit', 'scikit-learn'],
-    points: [
-      'Built an end-to-end sales forecasting and demand intelligence system to predict future product demand, identify anomalies in weekly sales, and segment product sub-categories for inventory optimization.',
-      'Compared SARIMA vs. Prophet vs. XGBoost forecasting models across multiple retail segments (Furniture, Technology, Office Supplies) with ADF stationarity testing and time series decomposition.'
-    ],
-    github: 'https://github.com/SaiNanduVajhala/sales-forecasting-demand-intelligence',
-    details: [
-      'Utilized the Superstore Sales Dataset (4 years of daily transactional data) merged with a supplementary Video Game Sales Dataset to demonstrate multi-source data merging and cross-domain analysis capabilities.',
-      'Task pipeline: Data Loading & Deep Exploration → Time Series Decomposition (ADF Stationarity Test) → Forecasting Model Comparison (SARIMA vs. Prophet vs. XGBoost) → Segment-Level Forecasting → Anomaly Detection (Isolation Forest vs. Z-Score) → Product Demand Segmentation (K-Means Clustering & PCA).',
-      'Deployed an interactive Streamlit dashboard with real-time forecast visualization, anomaly highlighting, and cluster exploration. Produced a professionally styled 2-page executive strategy brief addressed to the CFO and Head of Supply Chain.'
-    ],
-    metrics: [
-      { label: 'Models', value: '3' },
-      { label: 'Data Span', value: '4 Years' },
-      { label: 'Segments', value: '5' }
-    ],
-    lossCurve: [85, 72, 60, 50, 42, 36, 30, 25, 22, 20],
-    pipeline: ['4-Yr Merge + ADF', 'SARIMA / XGBoost', 'Anomalies + UI']
   },
   {
     id: 'crewai',
@@ -306,18 +281,6 @@ const ProjectBlueprintVisual: React.FC<{ project: SystemProject }> = ({ project 
     );
   }
 
-  if (project.id === 'forecast') {
-    return (
-      <div className="systems-visual-card">
-        <div className="systems-visual-head">
-          <span>DEMAND &amp; ANOMALY</span>
-          <span className="is-accent">3 models</span>
-        </div>
-        <SparklineChart curve={[24, 30, 28, 42, 68, 45, 52, 60, 74, 82]} anomalyIndex={4} />
-      </div>
-    );
-  }
-
   return (
     <div className="systems-visual-card">
       <div className="systems-visual-head">
@@ -360,12 +323,13 @@ export const SystemsShowcase: React.FC = memo(() => {
   }, []);
 
   // Hide floating preview while scrolling so it never lags or floats over another section
+  const hasHoveredPreview = Boolean(hoveredProject);
   useEffect(() => {
-    if (!hoveredProject) return;
+    if (!hasHoveredPreview) return;
     const onScroll = () => setHoveredProject(null);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [hoveredProject]);
+  }, [hasHoveredPreview]);
 
   // Modal Escape key + body scroll lock
   useEffect(() => {
@@ -387,14 +351,21 @@ export const SystemsShowcase: React.FC = memo(() => {
     };
   }, [activeModalProject]);
 
-  const updatePreviewPosition = useCallback((clientX: number, clientY: number) => {
+  const updatePreviewPosition = useCallback((clientX: number, clientY: number, snap = false) => {
     const cardW = 312;
     const cardH = 260;
     const nextX = Math.min(window.innerWidth - cardW - 18, Math.max(16, clientX + 26));
     const nextY = Math.min(window.innerHeight - cardH - 18, Math.max(82, clientY - 65));
-    mouseX.set(nextX);
-    mouseY.set(nextY);
-  }, [mouseX, mouseY]);
+    if (snap) {
+      mouseX.jump(nextX);
+      mouseY.jump(nextY);
+      previewX.jump(nextX);
+      previewY.jump(nextY);
+    } else {
+      mouseX.set(nextX);
+      mouseY.set(nextY);
+    }
+  }, [mouseX, mouseY, previewX, previewY]);
 
   const openSpecs = useCallback((project: SystemProject, idx: number) => {
     setHoveredProject(null);
@@ -424,7 +395,7 @@ export const SystemsShowcase: React.FC = memo(() => {
               className={`systems-row ${isHovered ? 'is-hovered' : ''}`}
               onMouseEnter={(e) => {
                 if (!canHover) return;
-                updatePreviewPosition(e.clientX, e.clientY);
+                updatePreviewPosition(e.clientX, e.clientY, !hoveredProject);
                 setHoveredProject({ project, idx });
               }}
               onMouseMove={(e) => {
@@ -521,13 +492,13 @@ export const SystemsShowcase: React.FC = memo(() => {
         <AnimatePresence>
           {hoveredProject && !activeModalProject && (
             <motion.div
-              key={hoveredProject.project.id}
+              key="systems-hover-preview"
               className="systems-hover-preview"
               style={{ x: previewX, y: previewY }}
-              initial={{ opacity: 0, scale: 0.94 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.94 }}
-              transition={{ duration: 0.16, ease: 'easeOut' }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.14, ease: 'easeOut' }}
               aria-hidden="true"
             >
               <div className="systems-preview-head">

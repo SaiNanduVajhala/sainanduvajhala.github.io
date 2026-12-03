@@ -63,9 +63,17 @@ export const Navbar: React.FC<NavbarProps> = memo(({ theme, toggleTheme, onOpenC
       }
     };
 
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMenuOpen(false);
+      }
+    };
+
     document.addEventListener('mousedown', handleClickOutside, { passive: true });
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isMenuOpen]);
 
@@ -86,33 +94,35 @@ export const Navbar: React.FC<NavbarProps> = memo(({ theme, toggleTheme, onOpenC
   return (
     <header className={`navbar ${isMenuOpen ? 'navbar-open' : ''}`}>
       <nav role="navigation" aria-label="Main Navigation" style={{ width: '100%' }}>
-        <div className="nav-content">
-          <a href="#" className="logo" style={{ textTransform: 'lowercase' }}>
-            sn.dev<span className="logo-dot" />
-          </a>
+        <div className="navbar-bar">
+          <div className="nav-content">
+            <a href="#" className="logo" style={{ textTransform: 'lowercase' }}>
+              sn.dev<span className="logo-dot" />
+            </a>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <button
-              type="button"
-              onClick={onOpenCommandMenu}
-              className="nav-cmd-btn"
-              aria-label="Open command menu (Ctrl+K or Cmd+K)"
-              title="Command menu (⌘K / Ctrl+K)"
-            >
-              <span className="nav-cmd-label">cmd</span>
-              <kbd className="nav-cmd-kbd">⌘K</kbd>
-            </button>
-            <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
-            <button
-              onClick={toggleMenu}
-              className="nav-btn nav-hamburger-btn"
-              aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-              aria-expanded={isMenuOpen}
-              aria-controls="navbar-dropdown-menu"
-              type="button"
-            >
-              {isMenuOpen ? <XIcon size={16} /> : <MenuIcon size={16} />}
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <button
+                type="button"
+                onClick={onOpenCommandMenu}
+                className="nav-cmd-btn"
+                aria-label="Open command menu (Ctrl+K or Cmd+K)"
+                title="Command menu (⌘K / Ctrl+K)"
+              >
+                <span className="nav-cmd-label">cmd</span>
+                <kbd className="nav-cmd-kbd">⌘K</kbd>
+              </button>
+              <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
+              <button
+                onClick={toggleMenu}
+                className="nav-btn nav-hamburger-btn"
+                aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-expanded={isMenuOpen}
+                aria-controls="navbar-dropdown-menu"
+                type="button"
+              >
+                {isMenuOpen ? <XIcon size={16} /> : <MenuIcon size={16} />}
+              </button>
+            </div>
           </div>
         </div>
 

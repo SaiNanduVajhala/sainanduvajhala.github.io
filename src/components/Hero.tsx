@@ -1,75 +1,182 @@
-import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
+import React, { useState, useEffect, useRef, memo } from 'react';
 import { motion } from 'framer-motion';
 import { BlurText } from './BlurText';
 import { AmbientDots } from './AmbientDots';
 import { Magnetic } from './Magnetic';
 import { Highlighter } from './Highlighter';
 
-// ── Shooting Stars (inlined) ──
+// ── Shooting Stars (canvas-rendered, zero React re-renders per frame) ──
 interface ShootingStarData {
-  id: number; x: number; y: number; angle: number; scale: number; speed: number; distance: number;
+  x: number;
+  y: number;
+  rad: number;
+  speed: number;
+  distance: number;
 }
+
 const ShootingStars: React.FC<{
   minSpeed?: number; maxSpeed?: number; minDelay?: number; maxDelay?: number;
   starColor?: string; trailColor?: string; starWidth?: number; starHeight?: number;
-}> = ({ minSpeed = 10, maxSpeed = 30, minDelay = 400, maxDelay = 1200,
-  starColor = '#9E00FF', trailColor = '#2EB9DF', starWidth = 10, starHeight = 1 }) => {
-    const [stars, setStars] = useState<ShootingStarData[]>([]);
-    const nextIdRef = useRef(0);
-    const getRandomStart = useCallback(() => {
+}> = memo(({
+  minSpeed = 12,
+  maxSpeed = 28,
+  minDelay = 1200,
+  maxDelay = 2800,
+  starColor = '#a3b59e',
+  trailColor = '#4a6741',
+  starWidth = 10,
+  starHeight = 1
+}) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const host = canvas?.parentElement;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !host || !ctx) return;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let width = 0;
+    let height = 0;
+    let stars: ShootingStarData[] = [];
+    let rafId: number | null = null;
+    let spawnTimer: ReturnType<typeof setTimeout> | null = null;
+    let isVisible = true;
+
+    const resize = () => {
+      const rect = host.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const spawnStar = () => {
+      if (!isVisible || width === 0 || height === 0) return;
       const side = Math.floor(Math.random() * 4);
-      const xOffset = Math.random() * window.innerWidth;
-      const yOffset = Math.random() * window.innerHeight;
-      switch (side) {
-        case 0: return { x: xOffset, y: 0, angle: 45 };
-        case 1: return { x: window.innerWidth, y: yOffset, angle: 135 };
-        case 2: return { x: xOffset, y: window.innerHeight, angle: 225 };
-        default: return { x: 0, y: yOffset, angle: 315 };
+      const xOffset = Math.random() * width;
+      const yOffset = Math.random() * height;
+      let x = xOffset;
+      let y = 0;
+      let angle = 45;
+      if (side === 1) {
+        x = width;
+        y = yOffset;
+        angle = 135;
+      } else if (side === 2) {
+        x = xOffset;
+        y = height;
+        angle = 225;
+      } else if (side === 3) {
+        x = 0;
+        y = yOffset;
+        angle = 315;
       }
-    }, []);
-    useEffect(() => {
-      let timer: ReturnType<typeof setTimeout> | null = null;
-      const create = () => {
-        const { x, y, angle } = getRandomStart();
-        const s: ShootingStarData = { id: ++nextIdRef.current, x, y, angle, scale: 1, speed: minSpeed + Math.random() * (maxSpeed - minSpeed), distance: 0 };
-        setStars(prev => [...prev.slice(-7), s]);
+      const star: ShootingStarData = {
+        x,
+        y,
+        rad: (angle * Math.PI) / 180,
+        speed: minSpeed + Math.random() * (maxSpeed - minSpeed),
+        distance: 0
       };
-      const schedule = () => {
-        timer = setTimeout(() => { create(); schedule(); }, minDelay + Math.random() * (maxDelay - minDelay));
-      };
-      create(); schedule();
-      return () => { if (timer) clearTimeout(timer); };
-    }, [minSpeed, maxSpeed, minDelay, maxDelay, getRandomStart]);
-    const hasStars = stars.length > 0;
-    useEffect(() => {
-      if (!hasStars) return;
-      let raf: number;
-      const move = () => {
-        const maxDist = Math.max(window.innerWidth, window.innerHeight);
-        setStars(prev => prev.flatMap(p => {
-          const rad = (p.angle * Math.PI) / 180;
-          const d = p.distance + p.speed * 0.5;
-          if (d > maxDist) return [];
-          return [{ ...p, x: p.x + Math.cos(rad) * p.speed * 0.5, y: p.y + Math.sin(rad) * p.speed * 0.5, distance: d }];
-        }));
-        raf = requestAnimationFrame(move);
-      };
-      raf = requestAnimationFrame(move);
-      return () => cancelAnimationFrame(raf);
-    }, [hasStars]);
-    return (
-      <svg style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 1 }}>
-        {stars.map(star => (
-          <rect key={star.id} x={star.x} y={star.y} width={starWidth * star.scale} height={starHeight} fill="url(#star-gradient)" transform={`rotate(${star.angle}, ${star.x + (starWidth * star.scale) / 2}, ${star.y + starHeight / 2})`} />
-        ))}
-        <defs><linearGradient id="star-gradient" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style={{ stopColor: trailColor, stopOpacity: 0 }} /><stop offset="100%" style={{ stopColor: starColor, stopOpacity: 1 }} /></linearGradient></defs>
-      </svg>
-    );
-  };
+      stars = [...stars.slice(-2), star];
+      if (rafId === null) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const schedule = () => {
+      spawnTimer = setTimeout(() => {
+        spawnStar();
+        schedule();
+      }, minDelay + Math.random() * (maxDelay - minDelay));
+    };
+
+    const tick = () => {
+      ctx.clearRect(0, 0, width, height);
+      if (!isVisible) {
+        stars = [];
+        rafId = null;
+        return;
+      }
+
+      const maxDist = Math.max(width, height);
+      const nextStars: ShootingStarData[] = [];
+
+      for (const s of stars) {
+        const step = s.speed * 0.5;
+        const nx = s.x + Math.cos(s.rad) * step;
+        const ny = s.y + Math.sin(s.rad) * step;
+        const nd = s.distance + step;
+        if (nd <= maxDist) {
+          s.x = nx;
+          s.y = ny;
+          s.distance = nd;
+          nextStars.push(s);
+
+          const tailX = nx - Math.cos(s.rad) * starWidth;
+          const tailY = ny - Math.sin(s.rad) * starWidth;
+          const grad = ctx.createLinearGradient(tailX, tailY, nx, ny);
+          grad.addColorStop(0, trailColor);
+          grad.addColorStop(1, starColor);
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = starHeight;
+          ctx.beginPath();
+          ctx.moveTo(tailX, tailY);
+          ctx.lineTo(nx, ny);
+          ctx.stroke();
+        }
+      }
+
+      stars = nextStars;
+      rafId = stars.length > 0 ? requestAnimationFrame(tick) : null;
+    };
+
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(host);
+
+    const io = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting;
+      if (!isVisible) {
+        stars = [];
+        ctx.clearRect(0, 0, width, height);
+      }
+    });
+    io.observe(canvas);
+
+    spawnStar();
+    schedule();
+
+    return () => {
+      ro.disconnect();
+      io.disconnect();
+      if (spawnTimer) clearTimeout(spawnTimer);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [minSpeed, maxSpeed, minDelay, maxDelay, starColor, trailColor, starWidth, starHeight]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 1 }}
+    />
+  );
+});
+
+ShootingStars.displayName = 'ShootingStars';
 
 export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResume }) => {
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [isHovered, setIsHovered] = useState(false);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const glowFrameRef = useRef<number | null>(null);
+  const latestGlowPos = useRef({ x: 0, y: 0 });
   const [isDark, setIsDark] = useState(false);
   const [isMobile, setIsMobile] = useState(true);
 
@@ -91,13 +198,36 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
   }, []);
 
   useEffect(() => {
-    if (isMobile) return;
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePos({ x: e.clientX, y: e.clientY });
+    return () => {
+      if (glowFrameRef.current !== null) cancelAnimationFrame(glowFrameRef.current);
     };
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, [isMobile]);
+  }, []);
+
+  const handleHeroMouseEnter = () => {
+    if (!isMobile && glowRef.current) {
+      glowRef.current.style.opacity = '0.65';
+    }
+  };
+
+  const handleHeroMouseLeave = () => {
+    if (glowRef.current) {
+      glowRef.current.style.opacity = '0';
+    }
+  };
+
+  const handleHeroMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (isMobile || !glowRef.current) return;
+    latestGlowPos.current.x = e.clientX - 250;
+    latestGlowPos.current.y = e.clientY - 250;
+    if (glowFrameRef.current === null) {
+      glowFrameRef.current = requestAnimationFrame(() => {
+        glowFrameRef.current = null;
+        if (glowRef.current) {
+          glowRef.current.style.transform = `translate3d(${latestGlowPos.current.x}px, ${latestGlowPos.current.y}px, 0)`;
+        }
+      });
+    }
+  };
 
   const handleDirectScroll = (e: React.MouseEvent, targetId: string) => {
     e.preventDefault();
@@ -112,8 +242,9 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
   return (
     <section
       id="hero"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseEnter={handleHeroMouseEnter}
+      onMouseLeave={handleHeroMouseLeave}
+      onMouseMove={handleHeroMouseMove}
       style={{
         minHeight: '100vh',
         display: 'flex',
@@ -128,21 +259,24 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
     >
       <AmbientDots />
 
-      {/* Subtle ambient glow following the mouse, highly aesthetic & lightweight — desktop only */}
+      {/* Subtle ambient glow following the mouse — pure GPU transform, zero React re-renders */}
       {!isMobile && (
         <div
+          ref={glowRef}
           style={{
             position: 'fixed',
             width: '500px',
             height: '500px',
             borderRadius: '50%',
             background: 'radial-gradient(circle, var(--glow-color) 0%, transparent 70%)',
-            top: mousePos.y - 250,
-            left: mousePos.x - 250,
+            top: 0,
+            left: 0,
+            transform: 'translate3d(-999px, -999px, 0)',
+            willChange: 'transform, opacity',
             pointerEvents: 'none',
             zIndex: 0,
-            opacity: isHovered ? 0.65 : 0,
-            transition: 'opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1)'
+            opacity: 0,
+            transition: 'opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1)'
           }}
         />
       )}
@@ -152,21 +286,16 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
         <ShootingStars
           minSpeed={12}
           maxSpeed={28}
-          minDelay={400}
-          maxDelay={1200}
+          minDelay={1200}
+          maxDelay={2800}
           starColor="#a3b59e"
           trailColor="#4a6741"
         />
       )}
 
-      {/* Desktop Floating activation function badges */}
+      {/* Desktop Floating activation function badges (GPU CSS keyframes) */}
       <div className="desktop-only-badges">
-        <motion.div
-          animate={{
-            y: [-12, 12, -12],
-            rotate: [0, 5, 0]
-          }}
-          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+        <div
           style={{
             position: 'absolute',
             top: '25%',
@@ -181,17 +310,12 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
             opacity: 0.8,
             pointerEvents: 'none'
           }}
-          className="hero-floating-badge"
+          className="hero-floating-badge hero-badge-float-1"
         >
           ReLU(x) = max(0, x)
-        </motion.div>
+        </div>
 
-        <motion.div
-          animate={{
-            y: [12, -12, 12],
-            rotate: [0, -4, 0]
-          }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+        <div
           style={{
             position: 'absolute',
             top: '32%',
@@ -206,17 +330,12 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
             opacity: 0.8,
             pointerEvents: 'none'
           }}
-          className="hero-floating-badge"
+          className="hero-floating-badge hero-badge-float-2"
         >
           Softmax(zᵢ) = eᶻⁱ / Σeᶻʲ
-        </motion.div>
+        </div>
 
-        <motion.div
-          animate={{
-            y: [-10, 10, -10],
-            rotate: [0, 3, 0]
-          }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+        <div
           style={{
             position: 'absolute',
             bottom: '30%',
@@ -231,17 +350,12 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
             opacity: 0.8,
             pointerEvents: 'none'
           }}
-          className="hero-floating-badge"
+          className="hero-floating-badge hero-badge-float-3"
         >
           σ(x) = 1 / (1 + e⁻ˣ)
-        </motion.div>
+        </div>
 
-        <motion.div
-          animate={{
-            y: [8, -8, 8],
-            rotate: [0, -3, 0]
-          }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+        <div
           style={{
             position: 'absolute',
             bottom: '28%',
@@ -256,10 +370,10 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
             opacity: 0.8,
             pointerEvents: 'none'
           }}
-          className="hero-floating-badge"
+          className="hero-floating-badge hero-badge-float-4"
         >
           tanh(x) = (eˣ - e⁻ˣ) / (eˣ + e⁻ˣ)
-        </motion.div>
+        </div>
       </div>
 
       {/* Hero Header Wrapper */}
@@ -452,9 +566,8 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
             paddingTop: '4px'
           }}
         >
-          <motion.div
-            animate={{ y: [0, 6, 0] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+          <div
+            className="hero-scroll-dot"
             style={{
               width: '3px',
               height: '5px',
