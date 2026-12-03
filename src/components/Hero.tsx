@@ -10,51 +10,56 @@ interface ShootingStarData {
 const ShootingStars: React.FC<{
   minSpeed?: number; maxSpeed?: number; minDelay?: number; maxDelay?: number;
   starColor?: string; trailColor?: string; starWidth?: number; starHeight?: number;
-}> = ({ minSpeed = 10, maxSpeed = 30, minDelay = 1200, maxDelay = 4200,
+}> = ({ minSpeed = 10, maxSpeed = 30, minDelay = 400, maxDelay = 1200,
   starColor = '#9E00FF', trailColor = '#2EB9DF', starWidth = 10, starHeight = 1 }) => {
-    const [star, setStar] = useState<ShootingStarData | null>(null);
-    const svgRef = useRef<SVGSVGElement>(null);
+    const [stars, setStars] = useState<ShootingStarData[]>([]);
+    const nextIdRef = useRef(0);
     const getRandomStart = useCallback(() => {
       const side = Math.floor(Math.random() * 4);
-      const offset = Math.random() * window.innerWidth;
+      const xOffset = Math.random() * window.innerWidth;
+      const yOffset = Math.random() * window.innerHeight;
       switch (side) {
-        case 0: return { x: offset, y: 0, angle: 45 };
-        case 1: return { x: window.innerWidth, y: offset, angle: 135 };
-        case 2: return { x: offset, y: window.innerHeight, angle: 225 };
-        default: return { x: 0, y: offset, angle: 315 };
+        case 0: return { x: xOffset, y: 0, angle: 45 };
+        case 1: return { x: window.innerWidth, y: yOffset, angle: 135 };
+        case 2: return { x: xOffset, y: window.innerHeight, angle: 225 };
+        default: return { x: 0, y: yOffset, angle: 315 };
       }
     }, []);
     useEffect(() => {
+      let timer: ReturnType<typeof setTimeout> | null = null;
       const create = () => {
         const { x, y, angle } = getRandomStart();
-        const s: ShootingStarData = { id: Date.now(), x, y, angle, scale: 1, speed: minSpeed + Math.random() * (maxSpeed - minSpeed), distance: 0 };
-        setStar(s);
-        setTimeout(() => setStar(null), Math.max(window.innerWidth, window.innerHeight) / s.speed * 50);
+        const s: ShootingStarData = { id: ++nextIdRef.current, x, y, angle, scale: 1, speed: minSpeed + Math.random() * (maxSpeed - minSpeed), distance: 0 };
+        setStars(prev => [...prev.slice(-7), s]);
       };
-      const schedule = (): ReturnType<typeof setTimeout> => setTimeout(() => { create(); ref.current = schedule(); }, minDelay + Math.random() * (maxDelay - minDelay));
-      const ref: { current: ReturnType<typeof setTimeout> | null } = { current: null };
-      create(); ref.current = schedule();
-      return () => { if (ref.current) clearTimeout(ref.current); };
+      const schedule = () => {
+        timer = setTimeout(() => { create(); schedule(); }, minDelay + Math.random() * (maxDelay - minDelay));
+      };
+      create(); schedule();
+      return () => { if (timer) clearTimeout(timer); };
     }, [minSpeed, maxSpeed, minDelay, maxDelay, getRandomStart]);
+    const hasStars = stars.length > 0;
     useEffect(() => {
-      if (!star) return;
+      if (!hasStars) return;
       let raf: number;
       const move = () => {
-        setStar(p => {
-          if (!p) return null;
+        const maxDist = Math.max(window.innerWidth, window.innerHeight);
+        setStars(prev => prev.flatMap(p => {
           const rad = (p.angle * Math.PI) / 180;
           const d = p.distance + p.speed * 0.5;
-          if (d > Math.max(window.innerWidth, window.innerHeight)) return null;
-          return { ...p, x: p.x + Math.cos(rad) * p.speed * 0.5, y: p.y + Math.sin(rad) * p.speed * 0.5, distance: d };
-        });
+          if (d > maxDist) return [];
+          return [{ ...p, x: p.x + Math.cos(rad) * p.speed * 0.5, y: p.y + Math.sin(rad) * p.speed * 0.5, distance: d }];
+        }));
         raf = requestAnimationFrame(move);
       };
       raf = requestAnimationFrame(move);
       return () => cancelAnimationFrame(raf);
-    }, [star?.id]);
+    }, [hasStars]);
     return (
-      <svg ref={svgRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 1 }}>
-        {star && <rect x={star.x} y={star.y} width={starWidth * star.scale} height={starHeight} fill="url(#star-gradient)" transform={`rotate(${star.angle}, ${star.x + (starWidth * star.scale) / 2}, ${star.y + starHeight / 2})`} />}
+      <svg style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 1 }}>
+        {stars.map(star => (
+          <rect key={star.id} x={star.x} y={star.y} width={starWidth * star.scale} height={starHeight} fill="url(#star-gradient)" transform={`rotate(${star.angle}, ${star.x + (starWidth * star.scale) / 2}, ${star.y + starHeight / 2})`} />
+        ))}
         <defs><linearGradient id="star-gradient" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style={{ stopColor: trailColor, stopOpacity: 0 }} /><stop offset="100%" style={{ stopColor: starColor, stopOpacity: 1 }} /></linearGradient></defs>
       </svg>
     );
@@ -145,8 +150,8 @@ export const Hero: React.FC<{ onOpenResume?: () => void }> = memo(({ onOpenResum
         <ShootingStars
           minSpeed={12}
           maxSpeed={28}
-          minDelay={1800}
-          maxDelay={4500}
+          minDelay={400}
+          maxDelay={1200}
           starColor="#a3b59e"
           trailColor="#4a6741"
         />
