@@ -134,8 +134,8 @@ function App() {
           <h2 style={{ fontSize: '1.65rem', fontWeight: 900, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: '0.4rem' }}>
             .chronology()
           </h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', fontWeight: 500, lineHeight: '1.55', marginBottom: '1.5rem' }}>
-            Timeline of education, key milestones, hackathons, and certifications.
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', fontWeight: 500, lineHeight: '1.55', marginBottom: '1.75rem' }}>
+            Career, education track, and hackathon sprints.
           </p>
           <Timeline />
         </section>
