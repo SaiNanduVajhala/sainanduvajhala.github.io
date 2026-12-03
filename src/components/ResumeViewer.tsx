@@ -43,9 +43,9 @@ export const ResumeViewer: React.FC<ResumeViewerProps> = ({ onClose }) => {
     }
   };
 
-  const pdfUrl = '/resume.pdf';
+  const pdfUrl = '/Vajhala_Sai_Nandu_AI_ML_Engineer_Resume.pdf';
   // Use responsive PDF viewer frame for 100% cross-platform mobile & desktop rendering
-  const embedUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent('https://sainandu.is-a.dev/resume.pdf')}`;
+  const embedUrl = pdfUrl;
 
   return (
     <div
