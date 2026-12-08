@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-font="sans">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
@@ -9,14 +9,17 @@
         var saved = localStorage.getItem('theme');
         var theme = (saved === 'dark' || saved === 'light') ? saved : 'light';
         document.documentElement.setAttribute('data-theme', theme);
+        var savedFont = localStorage.getItem('fontMode');
+        var fontMode = (savedFont === 'pixel' || savedFont === 'sans') ? savedFont : 'sans';
+        document.documentElement.setAttribute('data-font', fontMode);
       })();
     </script>
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..800&family=Outfit:wght@100..900&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..800&family=Outfit:wght@100..900&display=swap" media="print" onload="this.media='all'" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=JetBrains+Mono:wght@100..800&family=Outfit:wght@100..900&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=JetBrains+Mono:wght@100..800&family=Outfit:wght@100..900&display=swap" media="print" onload="this.media='all'" />
 
     <!-- Primary Meta Tags -->
     <title>Sai Nandu Vajhala | AI & Machine Learning Engineer</title>

@@ -9,7 +9,7 @@ interface ProjectMetric {
 }
 
 interface SystemProject {
-  id: 'oneiros' | 'gpt2' | 'observability' | 'voice' | 'crewai';
+  id: 'kanerva-sdm' | 'oneiros' | 'gpt2' | 'observability' | 'voice';
   domain: string;
   title: string;
   subtitle: string;
@@ -24,6 +24,30 @@ interface SystemProject {
 }
 
 const projectsData: SystemProject[] = [
+  {
+    id: 'kanerva-sdm',
+    domain: 'NEURAL MEMORY · PAPER',
+    title: 'Kanerva SDM × Attention',
+    subtitle: 'Attention Approximates Sparse Distributed Memory (NeurIPS 2021)',
+    date: 'Jul – Dec 2026',
+    technologies: ['Python', 'NumPy', 'SciPy', 'PyTorch', 'Transformers', 'Matplotlib', 'Typer'],
+    points: [
+      'Built an independent, CPU-first reimplementation and extension of Bricken & Pehlevan (NeurIPS 2021, arXiv:2111.05498v2) connecting finite-neuron binary Kanerva SDM to Transformer softmax attention.',
+      'Implemented bit-packed SDM reads, Eq. 10 log-linear inverse-temperature (β) fitting, GPT-2 small 144-head effective-β analysis, and a correlated-pattern extension (M7) where exact pattern-view SDM leads attention by +10.6 pp at ρ = 0.8.'
+    ],
+    github: 'https://github.com/SaiNanduVajhala/Kanerva-SDM',
+    details: [
+      'Mathematical Core (src/sdm_attn/): Implements finite-neuron binary SDM with bit-packed addresses (Sec. 1.1), exact Hamming-ball intersection pattern-view reads (Eqs. 1–2), continuous hyperspherical-cap surface intersections via betainc (Eq. 22), and row-major max-shifted softmax attention with explicit opt-in L2 normalization (Eq. 4).',
+      'Analytic Mapping & Optimal Radii (FR11): Solves the bipolar cosine–Hamming map and Eq. 10 log-linear β fit (β = 28.39 at d*_Mem = 5, R² = 0.887; β = 9.44 at d*_CD = 15, R² = 0.984) alongside Appendix B.4–B.5 SNR, memory capacity, and optimal Hamming-radius solvers (Eqs. 25–28).',
+      'GPT-2 Small & Correlated Extension (M6–M7): Deterministic 144-head effective-β profiling across 8 SHA-256-verified Standard Ebooks texts (mean β = 13.31, median = 10.45) and a 10-seed Sheppard-calibrated binary correlated-pattern benchmark (K = 8, ρ ∈ {0, 0.3, 0.6, 0.8}) under offline-guarded pytest/hypothesis CI (≥90% branch coverage).'
+    ],
+    metrics: [
+      { label: 'Effective β', value: '28.39' },
+      { label: 'M7 Lead (ρ=0.8)', value: '+10.6pp' },
+      { label: 'GPT-2 Heads', value: '144' }
+    ],
+    pipeline: ['Binary SDM', 'Eq. 10 β-Fit', 'GPT-2 / M7']
+  },
   {
     id: 'oneiros',
     domain: 'COGNITIVE OS',
@@ -123,31 +147,6 @@ const projectsData: SystemProject[] = [
     ],
     lossCurve: [120, 100, 85, 70, 62, 55, 48, 42, 38, 35],
     pipeline: ['16kHz Audio + 30fps', 'Whisper + GPT-4o', 'ElevenLabs TTS']
-  },
-  {
-    id: 'crewai',
-    domain: 'MULTI-AGENT',
-    title: 'CrewAI Trading Agent',
-    subtitle: 'Multi-Agent Financial Intelligence Pipeline',
-    date: 'Sep 2025',
-    technologies: ['Python', 'CrewAI', 'SerperDev', 'Telegram API', 'Yahoo Finance', 'LangChain'],
-    points: [
-      'Built a multi-agent Python system using CrewAI framework that automatically generates daily US financial market summaries with specialized agents for data collection, analysis, and delivery.',
-      'Produces bilingual summaries (Hindi and Hebrew) with embedded financial charts from Yahoo Finance, dispatched directly to a Telegram channel.'
-    ],
-    github: 'https://github.com/SaiNanduVajhala/CrewAI-Trading-Agent',
-    details: [
-      '5 specialized agents collaborate sequentially: Financial News Search Agent (SerperDevTool for top 3 market-moving headlines from S&P 500, Nasdaq), Financial Market Summary Agent (≤500 word distillation with KPIs and index volatility), Content Formatting Agent (chart download + base64 markdown embedding), Multilingual Translation Agent (Hindi + Hebrew with preserved formatting), and Telegram Integration Agent (text chunking + photo attachment dispatch).',
-      'Custom tools built natively: Download Financial Chart Image (Yahoo Finance chart retrieval for ^GSPC, ^IXIC), Embed Image in Markdown (base64 data URI conversion), and Send Telegram Message with Images (text chunk parsing + decoded photo upload).',
-      'Implements CrewAI Flow with guardrails for error handling, proper logging, and clean agent architecture. Each agent produces an intermediate artifact (01_search.md → 02_summary.md → 03_format.md → 04_translate.md → 05_send.md) for full traceability.'
-    ],
-    metrics: [
-      { label: 'Agents', value: '5' },
-      { label: 'Languages', value: '3' },
-      { label: 'Indices', value: '2' }
-    ],
-    lossCurve: [100, 88, 72, 58, 45, 38, 30, 26, 22, 18],
-    pipeline: ['Search', 'Summarize', 'Translate', 'Telegram']
   }
 ];
 
@@ -284,8 +283,8 @@ const ProjectBlueprintVisual: React.FC<{ project: SystemProject }> = ({ project 
   return (
     <div className="systems-visual-card">
       <div className="systems-visual-head">
-        <span>5-AGENT PIPELINE</span>
-        <span className="is-accent">CrewAI Flow</span>
+        <span>SDM ↔ SOFTMAX MAP</span>
+        <span className="is-accent">β = 28.39</span>
       </div>
       <div className="systems-agent-flow">
         {project.pipeline.map((step, i) => (

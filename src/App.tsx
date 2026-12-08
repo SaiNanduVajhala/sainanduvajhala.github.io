@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo, Suspense } from 'react';
 import { Navbar } from './components/Navbar';
+// import { FontToggle } from './components/FontToggle';
 import { ClickSpark } from './components/ClickSpark';
 import { Hero } from './components/Hero';
 import { DomainMarquee } from './components/DomainMarquee';
 import { AboutDossier } from './components/AboutDossier';
 import { SystemsShowcase } from './components/SystemsShowcase';
 import { Timeline } from './components/Timeline';
+import { Communities } from './components/Communities';
 import { AsciiHorizon } from './components/AsciiHorizon';
 import { CommandMenu, type CommandAction } from './components/CommandMenu';
 import { Magnetic } from './components/Magnetic';
@@ -19,6 +21,12 @@ function App() {
     const saved = localStorage.getItem('theme');
     if (saved === 'dark' || saved === 'light') return saved;
     return 'light';
+  });
+
+  const [fontMode, setFontMode] = useState<'sans' | 'pixel'>(() => {
+    const saved = localStorage.getItem('fontMode');
+    if (saved === 'pixel' || saved === 'sans') return saved;
+    return 'sans';
   });
 
   const [copied, setCopied] = useState(false);
@@ -61,6 +69,15 @@ function App() {
     setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
+  useEffect(() => {
+    document.documentElement.setAttribute('data-font', fontMode);
+    localStorage.setItem('fontMode', fontMode);
+  }, [fontMode]);
+
+  const toggleFontMode = useCallback(() => {
+    setFontMode(prev => (prev === 'pixel' ? 'sans' : 'pixel'));
+  }, []);
+
   const scrollToSection = useCallback((id: string) => {
     const target = document.getElementById(id);
     if (target) {
@@ -84,14 +101,17 @@ function App() {
     { id: 'nav-about', group: 'Navigate', label: 'go.to(.about())', hint: '#about', run: () => scrollToSection('about') },
     { id: 'nav-systems', group: 'Navigate', label: 'go.to(.systems())', hint: '#systems', run: () => scrollToSection('systems') },
     { id: 'nav-chronology', group: 'Navigate', label: 'go.to(.chronology())', hint: '#chronology', run: () => scrollToSection('chronology') },
+    { id: 'nav-communities', group: 'Navigate', label: 'go.to(.communities())', hint: '#communities', run: () => scrollToSection('communities') },
     { id: 'nav-contact', group: 'Navigate', label: 'go.to(.contactme())', hint: '#contact', run: () => scrollToSection('contact') },
     { id: 'act-resume', group: 'Actions', label: 'open.resume()', hint: 'PDF viewer', run: handleOpenResume },
     { id: 'act-email', group: 'Actions', label: 'copy.email()', hint: 'vajhalasainandu@gmail.com', run: handleContactClick },
     { id: 'act-theme', group: 'Actions', label: `theme.set(${theme === 'dark' ? 'light' : 'dark'})`, hint: 'toggle mode', run: toggleTheme },
+    { id: 'act-font', group: 'Actions', label: `font.set(${fontMode === 'pixel' ? 'editorial' : 'pixel'})`, hint: 'toggle pixel font', run: toggleFontMode },
     { id: 'lnk-github', group: 'Links', label: 'open.github()', hint: 'SaiNanduVajhala', run: () => window.open('https://github.com/SaiNanduVajhala', '_blank', 'noopener,noreferrer') },
     { id: 'lnk-linkedin', group: 'Links', label: 'open.linkedin()', hint: 'vajhala-sai-nandu', run: () => window.open('https://linkedin.com/in/vajhala-sai-nandu', '_blank', 'noopener,noreferrer') },
-    { id: 'lnk-kaggle', group: 'Links', label: 'open.kaggle()', hint: 'vajhalasainandu', run: () => window.open('https://kaggle.com/vajhalasainandu', '_blank', 'noopener,noreferrer') }
-  ], [scrollToSection, handleOpenResume, handleContactClick, toggleTheme, theme]);
+    { id: 'lnk-kaggle', group: 'Links', label: 'open.kaggle()', hint: 'vajhalasainandu', run: () => window.open('https://kaggle.com/vajhalasainandu', '_blank', 'noopener,noreferrer') },
+    { id: 'lnk-gdev', group: 'Links', label: 'open.google.dev()', hint: 'Developer Profile', run: () => window.open('https://g.dev/nanduv', '_blank', 'noopener,noreferrer') }
+  ], [scrollToSection, handleOpenResume, handleContactClick, toggleTheme, theme, toggleFontMode, fontMode]);
 
   return (
     <div className="app-container">
@@ -104,6 +124,10 @@ function App() {
         toggleTheme={toggleTheme}
         onOpenCommandMenu={() => setIsCommandOpen(true)}
       />
+
+      {/* Left-Side Floating Font Switcher Capsule
+      <FontToggle fontMode={fontMode} onSelectFont={setFontMode} />
+      */}
 
       {/* Hero Component */}
       <Hero onOpenResume={handleOpenResume} />
@@ -138,6 +162,17 @@ function App() {
             Career, education track, and hackathon sprints.
           </p>
           <Timeline />
+        </section>
+
+        {/* Communities & Google Developer Profile */}
+        <section id="communities" style={{ padding: '2.5rem 0 3rem' }}>
+          <h2 style={{ fontSize: '1.65rem', fontWeight: 900, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: '0.4rem' }}>
+            .communities()
+          </h2>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', fontWeight: 500, lineHeight: '1.55', marginBottom: '1.75rem' }}>
+            Google Developer profile, community memberships, and verified badges.
+          </p>
+          <Communities />
         </section>
 
         {/* Contact Section */}
